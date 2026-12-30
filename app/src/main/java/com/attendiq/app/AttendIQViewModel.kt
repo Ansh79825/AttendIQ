@@ -707,21 +707,21 @@ class AttendIQViewModel @Inject constructor(
                 summaries = listOf(state.overallSummary) + state.subjectRows.map { it.summary },
                 subjectNames = state.subjectRows.associate { it.subject.code to it.subject.name }
             )
-            shareText(csv, "AttendIQ_Attendance_Report.csv", "Share Attendance CSV")
+            shareText(csv, "Bunkify_Attendance_Report.csv", "Share Attendance CSV")
         }
     }
 
     fun shareIcsExport() {
         viewModelScope.launch {
             val ics = ExportFormatter.buildIcsCalendar(uiState.value.allInstances.take(250))
-            shareText(ics, "AttendIQ_Timetable.ics", "Export Academic Calendar (.ics)")
+            shareText(ics, "Bunkify_Timetable.ics", "Export Academic Calendar (.ics)")
         }
     }
 
     fun shareJsonBackup() {
         viewModelScope.launch {
             val backup = repository.exportLocalBackupJson()
-            shareText(backup, "AttendIQ_Backup.json", "Save Local Backup JSON")
+            shareText(backup, "Bunkify_Backup.json", "Save Local Backup JSON")
         }
     }
 

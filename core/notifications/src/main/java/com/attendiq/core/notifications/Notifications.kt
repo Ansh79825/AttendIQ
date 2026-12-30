@@ -194,7 +194,7 @@ class LectureAlarmReceiver : BroadcastReceiver() {
 
         val instanceId = intent.getStringExtra(LectureAlarmConstants.EXTRA_INSTANCE_ID) ?: return
         val phase = intent.getStringExtra(LectureAlarmConstants.EXTRA_PHASE) ?: "PRE"
-        val title = intent.getStringExtra(LectureAlarmConstants.EXTRA_TITLE) ?: "AttendIQ Reminder"
+        val title = intent.getStringExtra(LectureAlarmConstants.EXTRA_TITLE) ?: "Bunkify Reminder"
         val body = intent.getStringExtra(LectureAlarmConstants.EXTRA_BODY) ?: ""
         val notifId = intent.getIntExtra(LectureAlarmConstants.EXTRA_NOTIFICATION_ID, instanceId.hashCode())
 
@@ -318,7 +318,7 @@ class DailyAcademicSummaryWorker(
 
         val notif = NotificationCompat.Builder(applicationContext, NotificationChannels.ACADEMIC_ALERTS)
             .setSmallIcon(android.R.drawable.ic_menu_today)
-            .setContentTitle("AttendIQ • Today's Schedule")
+            .setContentTitle("Bunkify • Today's Schedule")
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)

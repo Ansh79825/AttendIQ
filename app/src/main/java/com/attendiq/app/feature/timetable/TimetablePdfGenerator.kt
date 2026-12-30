@@ -44,7 +44,7 @@ object TimetablePdfGenerator {
         holidaysInSession: List<HolidayEntity>
     ): File {
         val dir = File(context.cacheDir, "timetables").apply { mkdirs() }
-        val safeName = "AttendIQ_${profile.branchCode}_Sem${profile.semesterNumber}_${profile.sectionName}_${profile.labBatch}.pdf"
+        val safeName = "Bunkify_${profile.branchCode}_Sem${profile.semesterNumber}_${profile.sectionName}_${profile.labBatch}.pdf"
         val outFile = File(dir, safeName)
 
         val doc = PdfDocument()
@@ -160,7 +160,7 @@ object TimetablePdfGenerator {
         }
         val rightPaint = Paint(subPaint).apply { textAlign = Paint.Align.RIGHT }
 
-        c.drawText("AttendIQ  •  DTU Personalized Timetable", margin + 14f, margin + 22f, titlePaint)
+        c.drawText("Bunkify  •  DTU Personalized Timetable", margin + 14f, margin + 22f, titlePaint)
         c.drawText(
             "Student: ${profile.fullName}${if (profile.rollNumber.isNotBlank()) " (${profile.rollNumber})" else ""}  |  ${profile.branchCode} • Sem ${profile.semesterNumber} • Sec ${profile.sectionName} • Batch ${profile.labBatch}",
             margin + 14f, margin + 40f, subPaint
@@ -386,7 +386,7 @@ object TimetablePdfGenerator {
 
         // Footer disclaimer
         c.drawText(
-            "Generated offline by AttendIQ  •  Delhi Technological University  •  Even Semester 2026-27  •  Student-made companion",
+            "Generated offline by Bunkify (Bunk Smart. Stay on Track.)  •  Delhi Technological University  •  Even Semester 2026-27",
             PAGE_W / 2f, PAGE_H - 9f,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.parseColor("#64748B")

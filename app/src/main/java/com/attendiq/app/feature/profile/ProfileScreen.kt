@@ -30,7 +30,7 @@ import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Restore
@@ -181,7 +181,7 @@ fun ProfileScreen(
                     onClick = { showEditProfile = true }
                 )
                 SettingsRow(
-                    icon = Icons.Rounded.MenuBook,
+                    icon = Icons.AutoMirrored.Rounded.MenuBook,
                     title = "Edit Electives",
                     subtitle = "${profile?.selectedElectives?.size ?: 0} elective(s) selected",
                     iconTint = AttendIQColors.TealAccent,
@@ -266,8 +266,8 @@ fun ProfileScreen(
             SettingsGroupCard("About Application") {
                 SettingsRow(
                     icon = Icons.Rounded.Info,
-                    title = "AttendIQ",
-                    subtitle = "Version 3.0.0 • DTU Even Sem 2026-27",
+                    title = "Bunkify",
+                    subtitle = "Version 4.0.0 • Bunk Smart. Stay on Track.",
                     onClick = { showAboutDialog = true }
                 )
                 SettingsRow(
@@ -493,12 +493,12 @@ fun ProfileScreen(
     if (showAboutDialog) {
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
-            title = { Text("About AttendIQ") },
+            title = { Text("About Bunkify") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Version 3.0.0", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    Text("A personal offline-first attendance tracker and academic companion designed for DTU students.", style = MaterialTheme.typography.bodySmall)
-                    Text("All attendance data is self-reported and stored locally on your device. AttendIQ is not affiliated with or officially endorsed by DTU.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Version 4.0.0 — Bunk Smart. Stay on Track.", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("A youthful, offline-first attendance tracker, Bunk Simulator, and community notes companion designed for college students.", style = MaterialTheme.typography.bodySmall)
+                    Text("All personal attendance data is self-reported and stored locally on your device. Bunkify is not affiliated with or officially endorsed by DTU.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             confirmButton = { TextButton(onClick = { showAboutDialog = false }) { Text("OK") } }

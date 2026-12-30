@@ -1,4 +1,4 @@
-# AttendIQ – Smart Campus Companion
+# Bunkify – Bunk Smart. Stay on Track.
 
 A production-quality, offline-first **Android attendance tracking & academic planning app** built with **Kotlin, Jetpack Compose, Material 3, Hilt, Room, Coroutines/StateFlow, WorkManager, AlarmManager, and DataStore**, seeded directly with **official Delhi Technological University (DTU) Even Semester 2026-27 (w.e.f. 01.01.2027 V1)** timetables.
 
@@ -46,6 +46,7 @@ A production-quality, offline-first **Android attendance tracking & academic pla
 - `BootCompletedReceiver` restores reminders after reboot.
 - `WorkManager` daily academic schedule summary.
 - **Android Home-Screen Widget** (`AttendIQWidgetProvider`) displaying attendance % and next scheduled class.
+- **Firebase Community Notes Sharing (`v4.0.0`)** — Real Google Sign-In (Credential Manager), Cloud Firestore (`users`, `notes`, `bookmarks`, `likes`, `reports`), Cloud Storage (`community_notes/` & `private_notes/`), App Check, Crashlytics, 4-tab Notes Library (`Community`, `My Notes`, `Bookmarks`, `Downloads`), SHA-256 deduplication, 10 MB cap, image compression, WorkManager upload queue, offline PDF/image preview, and cost-optimized 20-doc pagination. See [`FIREBASE_SETUP.md`](FIREBASE_SETUP.md).
 
 ### 7. Export, Backup & Privacy
 - **100% offline-first & private by default.** No hardcoded API keys or credentials.
@@ -83,4 +84,4 @@ Debug APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 - **Firebase Cloud Sync & Community Reports backend:** Interface (`CloudSyncService`) is implemented with a local-only default; attach your own `google-services.json` and Firestore binding to enable live cross-device sync and multi-student cancellation reporting.
 - **PDF/Image Board Note Attachments & PDF Report Generation:** Text notes, topics, doubts, homework, and CSV/ICS/JSON exports are live; photo/PDF attachment picker UI & styled PDF report exporter are planned next.
 - **Remaining DTU Timetable Pages (Sem VIII, BT/CE/M&C First Year):** All core IT Sem VI A/B/C, Sem IV IT A/B, Sem IV CY, and Sem II IT Sec1/Sec2 slots are included; remaining branch sheets can be appended directly to `dtu_timetable_2026_27_v1.json` without changing a line of code.
-- **Official ERP Disclaimer:** AttendIQ is self-reported and does not integrate with DTU's official ERP attendance portal.
+- **Official ERP Disclaimer:** Bunkify is self-reported and does not integrate with DTU's official ERP attendance portal.

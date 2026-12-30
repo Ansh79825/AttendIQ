@@ -1,4 +1,5 @@
 <resources>
-    <string name="app_name">AttendIQ</string>
-    <string name="widget_description">Quick view of today\'s attendance percentage and next scheduled lecture</string>
+    <string name="app_name">Bunkify</string>
+    <string name="app_tagline">Bunk Smart. Stay on Track.</string>
+    <string name="widget_description">Bunkify: quick view of attendance percentage and next scheduled class</string>
 </resources>

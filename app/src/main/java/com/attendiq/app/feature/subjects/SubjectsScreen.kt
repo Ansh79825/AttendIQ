@@ -223,12 +223,12 @@ fun SubjectDetailScreen(
                         OutlinedButton(onClick = { showBaselineDialog = true }, modifier = Modifier.weight(1f)) {
                             Icon(Icons.Rounded.Edit, contentDescription = null)
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Import Total")
+                            Text("Import")
                         }
                         OutlinedButton(onClick = { showTargetDialog = true }, modifier = Modifier.weight(1f)) {
-                            Text("Target ${row.summary.targetPercentage.toInt()}%")
+                            Text("Goal ${row.summary.targetPercentage.toInt()}%")
                         }
-                        OutlinedButton(onClick = onOpenNotes) {
+                        Button(onClick = onOpenNotes) {
                             Text("Notes ($notesCount)")
                         }
                     }
@@ -283,7 +283,7 @@ fun SubjectDetailScreen(
             title = { Text("Import Mid-Semester Attendance") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Add classes already conducted before you started using AttendIQ for ${row.subject.code}.", style = MaterialTheme.typography.bodySmall)
+                    Text("Add classes already conducted before you started using Bunkify for ${row.subject.code}.", style = MaterialTheme.typography.bodySmall)
                     OutlinedTextField(value = attendedStr, onValueChange = { attendedStr = it.filter(Char::isDigit) }, label = { Text("Prior Attended Classes") }, singleLine = true)
                     OutlinedTextField(value = conductedStr, onValueChange = { conductedStr = it.filter(Char::isDigit) }, label = { Text("Prior Conducted Classes") }, singleLine = true)
                 }

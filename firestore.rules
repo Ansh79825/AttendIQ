@@ -1,0 +1,135 @@
+rules_version = '2';
+
+// Bunkify ("Bunk Smart. Stay on Track.") — Production Cloud Firestore Security Rules
+// Deploy with: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function validVisibility(v) {
+      return v == 'COMMUNITY' || v == 'PRIVATE';
+    }
+
+    function isOnlyCounterUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['likeCount', 'downloadCount', 'updatedTimestamp']);
+    }
+
+    function isValidCounterDelta() {
+      let likeDelta = request.resource.data.likeCount - resource.data.likeCount;
+      let dlDelta = request.resource.data.downloadCount - resource.data.downloadCount;
+      return likeDelta >= -1 && likeDelta <= 1
+             && dlDelta >= 0 && dlDelta <= 1;
+    }
+
+    // Public student profile (NEVER contains personal email addresses!)
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(userId)
+        && !('email' in request.resource.data)
+        && request.resource.data.uid == userId;
+      allow delete: if isOwner(userId) || isAdmin();
+
+      // Owner-only private subcollection (holds email & private account metadata)
+      match /private/{docId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Personal attendance backups stay strictly private to owner
+      match /attendance/{docId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Community & private notes metadata (NO PDFs or Base64 blobs permitted)
+    match /notes/{noteId} {
+      allow read: if isSignedIn() && (
+        (resource.data.visibility == 'COMMUNITY' && resource.data.moderationStatus != 'REMOVED')
+        || resource.data.uploaderId == request.auth.uid
+        || isAdmin()
+      );
+
+      allow create: if isSignedIn()
+        && request.resource.data.uploaderId == request.auth.uid
+        && validVisibility(request.resource.data.visibility)
+        && request.resource.data.fileSizeBytes is int
+        && request.resource.data.fileSizeBytes > 0
+        && request.resource.data.fileSizeBytes <= 10485760
+        && request.resource.data.likeCount == 0
+        && request.resource.data.downloadCount == 0
+        && request.resource.data.moderationStatus == 'ACTIVE'
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 160
+        && request.resource.data.fileHash is string
+        && request.resource.data.fileHash.size() == 64
+        && (
+          (request.resource.data.visibility == 'COMMUNITY'
+            && request.resource.data.storagePath.matches('^community_notes/' + request.auth.uid + '/.*'))
+          || (request.resource.data.visibility == 'PRIVATE'
+            && request.resource.data.storagePath.matches('^private_notes/' + request.auth.uid + '/.*'))
+        );
+
+      allow update: if isAdmin()
+        || (
+          isOwner(resource.data.uploaderId)
+          && request.resource.data.uploaderId == resource.data.uploaderId
+          && request.resource.data.likeCount == resource.data.likeCount
+          && request.resource.data.downloadCount == resource.data.downloadCount
+          && request.resource.data.moderationStatus == resource.data.moderationStatus
+        )
+        || (
+          isSignedIn()
+          && resource.data.visibility == 'COMMUNITY'
+          && isOnlyCounterUpdate()
+          && isValidCounterDelta()
+        );
+
+      allow delete: if isOwner(resource.data.uploaderId) || isAdmin();
+    }
+
+    // Per-user likes (prevents duplicate like inflation)
+    match /likes/{likeId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && likeId == (request.auth.uid + '_' + request.resource.data.noteId);
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Per-user bookmarks (private to owner)
+    match /bookmarks/{bookmarkId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && bookmarkId == (request.auth.uid + '_' + request.resource.data.noteId);
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Moderation reports (create by any signed-in student; review/delete strictly by admin custom claim)
+    match /reports/{reportId} {
+      allow create: if isSignedIn()
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.status == 'PENDING_REVIEW'
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 500;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -129,13 +129,13 @@ fun OnboardingScreen(
                         } else {
                             Image(
                                 painter = painterResource(R.drawable.attendiq_logo),
-                                contentDescription = "AttendIQ Logo",
+                                contentDescription = "Bunkify Logo",
                                 modifier = Modifier.size(40.dp).clip(CircleShape)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                         }
                         Column {
-                            Text("AttendIQ", style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.ExtraBold)
+                            Text("Bunkify", style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.ExtraBold)
                             Text("Step ${step + 1} of $totalSteps • ${dataset.sessionName}", style = MaterialTheme.typography.labelMedium, color = Color(0xFFC7D2FE))
                         }
                     }
@@ -160,9 +160,9 @@ fun OnboardingScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         when (currentStep) {
                             0 -> {
-                                Text("Welcome to AttendIQ", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                                Text("Welcome to Bunkify", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                                 Text(
-                                    "Your offline-first attendance tracker, time-locked lecture companion, and personalized PDF timetable builder for DTU.",
+                                    "Bunk Smart. Stay on Track. Your playful offline-first attendance tracker, time-locked lecture companion, community notes hub, and PDF timetable builder for DTU.",
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

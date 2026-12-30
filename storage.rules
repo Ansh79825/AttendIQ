@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// Bunkify — Production Firebase Cloud Storage Security Rules
+// Deploy with: firebase deploy --only storage
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    // Configurable max upload size: 10 MB
+    function isValidSize() {
+      return request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024;
+    }
+
+    function isAllowedContentType() {
+      return request.resource.contentType.matches('application/pdf')
+          || request.resource.contentType.matches('image/(jpeg|jpg|png|webp)')
+          || request.resource.contentType.matches('application/msword')
+          || request.resource.contentType.matches('application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+          || request.resource.contentType.matches('application/vnd.ms-powerpoint')
+          || request.resource.contentType.matches('application/vnd.openxmlformats-officedocument.presentationml.presentation')
+          || request.resource.contentType.matches('text/plain');
+    }
+
+    // Community notes: readable by any authenticated student; write/delete strictly by owner
+    match /community_notes/{userId}/{noteId}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(userId) && isValidSize() && isAllowedContentType();
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // Private notes: strictly accessible ONLY to the owning student
+    match /private_notes/{userId}/{noteId}/{fileName} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidSize() && isAllowedContentType();
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // Deny all other paths by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

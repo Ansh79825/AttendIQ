@@ -365,3 +365,87 @@ data class TodoItemEntity(
     val isDone: Boolean = false,
     val createdAt: Long = System.currentTimeMillis()
 )
+
+@Entity(
+    tableName = "community_notes_cache",
+    indices = [
+        Index("subjectCode"),
+        Index("branchCode"),
+        Index("semesterNumber"),
+        Index("uploaderId"),
+        Index("visibility"),
+        Index("fileHash")
+    ]
+)
+data class CommunityNoteCacheEntity(
+    @PrimaryKey val noteId: String,
+    val uploaderId: String,
+    val uploaderName: String,
+    val title: String,
+    val description: String,
+    val subjectName: String,
+    val subjectCode: String,
+    val branchCode: String,
+    val semesterNumber: Int,
+    val unitNumber: Int,
+    val category: String,
+    val storagePath: String,
+    val fileName: String,
+    val mimeType: String,
+    val fileSizeBytes: Long,
+    val fileHash: String,
+    val visibility: String, // COMMUNITY | PRIVATE
+    val uploadTimestamp: Long,
+    val updatedTimestamp: Long,
+    val likeCount: Long = 0,
+    val downloadCount: Long = 0,
+    val moderationStatus: String = "ACTIVE", // ACTIVE | FLAGGED | REMOVED
+    val isLikedByMe: Boolean = false,
+    val isBookmarkedByMe: Boolean = false,
+    val cachedAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "note_downloads",
+    indices = [Index("sha256Hash"), Index("downloadedAt")]
+)
+data class NoteDownloadEntity(
+    @PrimaryKey val noteId: String,
+    val title: String,
+    val subjectCode: String,
+    val subjectName: String,
+    val fileName: String,
+    val mimeType: String,
+    val localPath: String,
+    val fileSizeBytes: Long,
+    val sha256Hash: String,
+    val downloadedAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "pending_note_uploads",
+    indices = [Index("status"), Index("sha256Hash")]
+)
+data class PendingNoteUploadEntity(
+    @PrimaryKey val uploadId: String,
+    val noteId: String,
+    val uriString: String,
+    val fileName: String,
+    val mimeType: String,
+    val fileSizeBytes: Long,
+    val sha256Hash: String,
+    val title: String,
+    val description: String,
+    val subjectCode: String,
+    val subjectName: String,
+    val branchCode: String,
+    val semesterNumber: Int,
+    val unitNumber: Int,
+    val category: String,
+    val visibility: String,
+    val progressPercent: Int = 0,
+    val status: String = "QUEUED", // QUEUED | UPLOADING | PAUSED | FAILED | COMPLETED | CANCELLED
+    val errorMessage: String? = null,
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
+)

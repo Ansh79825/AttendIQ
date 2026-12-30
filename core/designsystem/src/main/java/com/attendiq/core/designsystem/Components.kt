@@ -211,11 +211,13 @@ fun AnimatedSegmentedControl(
                 ) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = if (options.size >= 4) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                         color = fg,
+                        maxLines = 1,
+                        softWrap = false,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp)
+                        modifier = Modifier.padding(vertical = 8.dp, horizontal = if (options.size >= 4) 4.dp else 8.dp)
                     )
                 }
             }

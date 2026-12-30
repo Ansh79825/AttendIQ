@@ -30,9 +30,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         NotificationPreferenceEntity::class,
         CommunityReportEntity::class,
         AmbiguityFlagEntity::class,
-        TodoItemEntity::class
+        TodoItemEntity::class,
+        CommunityNoteCacheEntity::class,
+        NoteDownloadEntity::class,
+        PendingNoteUploadEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class AttendIQDatabase : RoomDatabase() {
@@ -41,6 +44,7 @@ abstract class AttendIQDatabase : RoomDatabase() {
     abstract fun lectureDao(): LectureDao
     abstract fun notesDao(): NotesDao
     abstract fun productivityDao(): ProductivityDao
+    abstract fun communityNotesDao(): CommunityNotesDao
 
     companion object {
         const val DB_NAME = "attendiq.db"
@@ -72,6 +76,102 @@ abstract class AttendIQDatabase : RoomDatabase() {
 
                 db.execSQL("UPDATE academic_sessions SET endDate = '2027-04-22' WHERE endDate = '2027-05-15'")
                 db.execSQL("UPDATE academic_profiles SET sessionEndDate = '2027-04-22' WHERE sessionEndDate = '2027-05-15'")
+            }
+        }
+
+        /**
+         * Safe v2 -> v3 migration:
+         * Adds Bunkify Community Notes cache, offline downloads, and retryable upload queue tables.
+         * Preserves 100% of existing student records, attendance history, holidays, and personal notes.
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS community_notes_cache (
+                        noteId TEXT NOT NULL PRIMARY KEY,
+                        uploaderId TEXT NOT NULL,
+                        uploaderName TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        description TEXT NOT NULL,
+                        subjectName TEXT NOT NULL,
+                        subjectCode TEXT NOT NULL,
+                        branchCode TEXT NOT NULL,
+                        semesterNumber INTEGER NOT NULL,
+                        unitNumber INTEGER NOT NULL,
+                        category TEXT NOT NULL,
+                        storagePath TEXT NOT NULL,
+                        fileName TEXT NOT NULL,
+                        mimeType TEXT NOT NULL,
+                        fileSizeBytes INTEGER NOT NULL,
+                        fileHash TEXT NOT NULL,
+                        visibility TEXT NOT NULL,
+                        uploadTimestamp INTEGER NOT NULL,
+                        updatedTimestamp INTEGER NOT NULL,
+                        likeCount INTEGER NOT NULL,
+                        downloadCount INTEGER NOT NULL,
+                        moderationStatus TEXT NOT NULL,
+                        isLikedByMe INTEGER NOT NULL,
+                        isBookmarkedByMe INTEGER NOT NULL,
+                        cachedAt INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_community_notes_cache_subjectCode ON community_notes_cache (subjectCode)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_community_notes_cache_branchCode ON community_notes_cache (branchCode)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_community_notes_cache_semesterNumber ON community_notes_cache (semesterNumber)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_community_notes_cache_uploaderId ON community_notes_cache (uploaderId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_community_notes_cache_visibility ON community_notes_cache (visibility)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_community_notes_cache_fileHash ON community_notes_cache (fileHash)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS note_downloads (
+                        noteId TEXT NOT NULL PRIMARY KEY,
+                        title TEXT NOT NULL,
+                        subjectCode TEXT NOT NULL,
+                        subjectName TEXT NOT NULL,
+                        fileName TEXT NOT NULL,
+                        mimeType TEXT NOT NULL,
+                        localPath TEXT NOT NULL,
+                        fileSizeBytes INTEGER NOT NULL,
+                        sha256Hash TEXT NOT NULL,
+                        downloadedAt INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_note_downloads_sha256Hash ON note_downloads (sha256Hash)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_note_downloads_downloadedAt ON note_downloads (downloadedAt)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS pending_note_uploads (
+                        uploadId TEXT NOT NULL PRIMARY KEY,
+                        noteId TEXT NOT NULL,
+                        uriString TEXT NOT NULL,
+                        fileName TEXT NOT NULL,
+                        mimeType TEXT NOT NULL,
+                        fileSizeBytes INTEGER NOT NULL,
+                        sha256Hash TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        description TEXT NOT NULL,
+                        subjectCode TEXT NOT NULL,
+                        subjectName TEXT NOT NULL,
+                        branchCode TEXT NOT NULL,
+                        semesterNumber INTEGER NOT NULL,
+                        unitNumber INTEGER NOT NULL,
+                        category TEXT NOT NULL,
+                        visibility TEXT NOT NULL,
+                        progressPercent INTEGER NOT NULL,
+                        status TEXT NOT NULL,
+                        errorMessage TEXT,
+                        createdAt INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_pending_note_uploads_status ON pending_note_uploads (status)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_pending_note_uploads_sha256Hash ON pending_note_uploads (sha256Hash)")
             }
         }
     }

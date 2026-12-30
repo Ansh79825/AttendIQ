@@ -284,3 +284,71 @@ interface ProductivityDao {
     @Query("UPDATE community_reports SET status = :status WHERE id = :id")
     suspend fun updateCommunityReportStatus(id: String, status: String)
 }
+
+@Dao
+interface CommunityNotesDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCachedNotes(items: List<CommunityNoteCacheEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCachedNote(item: CommunityNoteCacheEntity)
+
+    @Query("DELETE FROM community_notes_cache WHERE noteId = :noteId")
+    suspend fun deleteCachedNote(noteId: String)
+
+    @Query("DELETE FROM community_notes_cache WHERE visibility = 'COMMUNITY'")
+    suspend fun clearCommunityCache()
+
+    @Query("SELECT * FROM community_notes_cache WHERE moderationStatus != 'REMOVED' ORDER BY uploadTimestamp DESC")
+    fun observeAllCachedNotes(): Flow<List<CommunityNoteCacheEntity>>
+
+    @Query("SELECT * FROM community_notes_cache WHERE uploaderId = :uid ORDER BY uploadTimestamp DESC")
+    fun observeMyCachedNotes(uid: String): Flow<List<CommunityNoteCacheEntity>>
+
+    @Query("SELECT * FROM community_notes_cache WHERE isBookmarkedByMe = 1 ORDER BY updatedTimestamp DESC")
+    fun observeBookmarkedNotes(): Flow<List<CommunityNoteCacheEntity>>
+
+    @Query("SELECT * FROM community_notes_cache WHERE fileHash = :hash LIMIT 1")
+    suspend fun findCachedByHash(hash: String): CommunityNoteCacheEntity?
+
+    @Query("UPDATE community_notes_cache SET isLikedByMe = :liked, likeCount = MAX(0, likeCount + :delta) WHERE noteId = :noteId")
+    suspend fun updateLocalLike(noteId: String, liked: Boolean, delta: Long)
+
+    @Query("UPDATE community_notes_cache SET isBookmarkedByMe = :bookmarked WHERE noteId = :noteId")
+    suspend fun updateLocalBookmark(noteId: String, bookmarked: Boolean)
+
+    @Query("UPDATE community_notes_cache SET downloadCount = downloadCount + 1 WHERE noteId = :noteId")
+    suspend fun incrementLocalDownloadCount(noteId: String)
+
+    // Offline downloads
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDownload(download: NoteDownloadEntity)
+
+    @Query("SELECT * FROM note_downloads ORDER BY downloadedAt DESC")
+    fun observeDownloads(): Flow<List<NoteDownloadEntity>>
+
+    @Query("SELECT * FROM note_downloads WHERE noteId = :noteId LIMIT 1")
+    suspend fun getDownload(noteId: String): NoteDownloadEntity?
+
+    @Query("DELETE FROM note_downloads WHERE noteId = :noteId")
+    suspend fun deleteDownload(noteId: String)
+
+    // Pending uploads queue
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertPendingUpload(item: PendingNoteUploadEntity)
+
+    @Query("SELECT * FROM pending_note_uploads ORDER BY createdAt DESC")
+    fun observePendingUploads(): Flow<List<PendingNoteUploadEntity>>
+
+    @Query("SELECT * FROM pending_note_uploads WHERE uploadId = :uploadId LIMIT 1")
+    suspend fun getPendingUpload(uploadId: String): PendingNoteUploadEntity?
+
+    @Query("SELECT * FROM pending_note_uploads WHERE sha256Hash = :hash AND status IN ('QUEUED', 'UPLOADING', 'COMPLETED') LIMIT 1")
+    suspend fun findUploadByHash(hash: String): PendingNoteUploadEntity?
+
+    @Query("UPDATE pending_note_uploads SET status = :status, progressPercent = :progress, errorMessage = :error, updatedAt = :updatedAt WHERE uploadId = :uploadId")
+    suspend fun updateUploadProgress(uploadId: String, status: String, progress: Int, error: String? = null, updatedAt: Long = System.currentTimeMillis())
+
+    @Query("DELETE FROM pending_note_uploads WHERE uploadId = :uploadId")
+    suspend fun deletePendingUpload(uploadId: String)
+}

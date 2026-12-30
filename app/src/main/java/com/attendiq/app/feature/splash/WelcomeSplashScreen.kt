@@ -368,7 +368,7 @@ fun WelcomeSplashScreen(
             // Bottom subtle branding & non-endorsement disclaimer
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 8.dp)) {
                 Text(
-                    text = "AttendIQ  •  Tap anywhere to continue",
+                    text = "Bunkify  •  Bunk Smart. Stay on Track.  •  Tap to continue",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = accentGold

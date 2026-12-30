@@ -63,7 +63,7 @@ object ExportFormatter {
         summaries: List<AttendanceSummary>,
         subjectNames: Map<String, String>
     ): String = buildString {
-        appendLine("AttendIQ Attendance Report (Self-Reported)")
+        appendLine("Bunkify Attendance Report — Bunk Smart. Stay on Track. (Self-Reported)")
         appendLine("Student,\"${studentName.replace("\"", "\"\"")}\",Roll,\"$rollNumber\"")
         appendLine("Note,\"Calculated locally from self-reported records; may differ from official DTU records.\"")
         appendLine()
@@ -82,7 +82,7 @@ object ExportFormatter {
     fun buildIcsCalendar(instances: List<LectureInstanceModel>): String = buildString {
         appendLine("BEGIN:VCALENDAR")
         appendLine("VERSION:2.0")
-        appendLine("PRODID:-//AttendIQ//DTU Smart Campus Companion//EN")
+        appendLine("PRODID:-//Bunkify//Bunk Smart Stay on Track//EN")
         appendLine("CALSCALE:GREGORIAN")
         appendLine("X-WR-TIMEZONE:Asia/Kolkata")
         for (item in instances) {
@@ -90,7 +90,7 @@ object ExportFormatter {
             val startClean = item.startTime.replace(":", "") + "00"
             val endClean = item.endTime.replace(":", "") + "00"
             appendLine("BEGIN:VEVENT")
-            appendLine("UID:${item.id}@attendiq.local")
+            appendLine("UID:${item.id}@bunkify.local")
             appendLine("DTSTART;TZID=Asia/Kolkata:${dateClean}T$startClean")
             appendLine("DTEND;TZID=Asia/Kolkata:${dateClean}T$endClean")
             appendLine("SUMMARY:${item.subjectCode} (${item.lectureType.shortCode}) - ${item.subjectName}")
