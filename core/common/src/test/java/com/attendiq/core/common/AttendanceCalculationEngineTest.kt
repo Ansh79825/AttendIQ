@@ -128,4 +128,71 @@ class AttendanceCalculationEngineTest {
         )
         assertEquals(3, AttendanceCalculationEngine.calculateAttendanceStreak(list))
     }
+
+    @Test
+    fun timeBasedAttendanceLockingEnforcedStrictly() {
+        val lec = instance("L1", AttendanceStatus.NOT_CONFIRMED, date = "2027-02-01", start = "10:00") // 10:00 - 11:00
+        val beforeStart = java.time.LocalDateTime.of(2027, 2, 1, 9, 30)
+        val inProgress = java.time.LocalDateTime.of(2027, 2, 1, 10, 35)
+        val exactEnd = java.time.LocalDateTime.of(2027, 2, 1, 11, 0)
+        val afterEnd = java.time.LocalDateTime.of(2027, 2, 1, 11, 15)
+
+        // Before start: locked for Attended/Bunked/Absent, unlocked for Cancelled
+        assertFalse(AttendanceCalculationEngine.canMarkStatus(lec, AttendanceStatus.ATTENDED, beforeStart))
+        assertFalse(AttendanceCalculationEngine.canMarkStatus(lec, AttendanceStatus.BUNKED, beforeStart))
+        assertFalse(AttendanceCalculationEngine.canMarkStatus(lec, AttendanceStatus.ABSENT, beforeStart))
+        assertTrue(AttendanceCalculationEngine.canMarkStatus(lec, AttendanceStatus.CANCELLED, beforeStart))
+        assertTrue(AttendanceCalculationEngine.canMarkStatus(lec, AttendanceStatus.RESCHEDULED, beforeStart))
+        assertEquals("Attendance unlocks after the lecture ends.", AttendanceCalculationEngine.getLockInfo(lec, beforeStart).lockMessage)
+
+        // During class (10:35): locked with exact 25-minute countdown
+        assertFalse(AttendanceCalculationEngine.canMarkStatus(lec, AttendanceStatus.ATTENDED, inProgress))
+        val infoMid = AttendanceCalculationEngine.getLockInfo(lec, inProgress)
+        assertTrue(infoMid.isAttendanceLocked)
+        assertEquals(25L, infoMid.minutesUntilUnlock)
+        assertEquals("Class in progress — attendance unlocks in 25 minutes.", infoMid.lockMessage)
+
+        // Exact end-time boundary (11:00): UNLOCKED!
+        assertTrue(AttendanceCalculationEngine.canMarkStatus(lec, AttendanceStatus.ATTENDED, exactEnd))
+        assertTrue(AttendanceCalculationEngine.canMarkStatus(lec, AttendanceStatus.BUNKED, exactEnd))
+        assertTrue(AttendanceCalculationEngine.canMarkStatus(lec, AttendanceStatus.ABSENT, afterEnd))
+        assertFalse(AttendanceCalculationEngine.getLockInfo(lec, exactEnd).isAttendanceLocked)
+    }
+
+    @Test
+    fun holidayLocksRegularClassAndExcludesDuplicateDateDoubleCount() {
+        val holi = "2027-03-23"
+        val lec = instance("H1", AttendanceStatus.NOT_CONFIRMED, date = holi, start = "10:00")
+        val after = java.time.LocalDateTime.of(2027, 3, 23, 12, 0)
+        assertFalse(AttendanceCalculationEngine.canMarkStatus(lec, AttendanceStatus.ATTENDED, after, setOf(holi)))
+        assertEquals(com.attendiq.core.model.LectureLifecycle.HOLIDAY, AttendanceCalculationEngine.resolveLifecycle(lec, after, setOf(holi)))
+
+        // Extra/makeup class explicitly scheduled on holiday IS allowed after end time
+        val makeup = lec.copy(isExtraClass = true)
+        assertTrue(AttendanceCalculationEngine.canMarkStatus(makeup, AttendanceStatus.ATTENDED, after, setOf(holi)))
+
+        // Two holidays on 2027-08-15 must not double count in remaining teaching days
+        val days = CampusClock.remainingTeachingDays(
+            fromDate = java.time.LocalDate.of(2027, 1, 1),
+            endDateIso = "2027-04-22",
+            holidayDates = setOf("2027-01-26", "2027-03-10", "2027-03-23", "2027-03-26", "2027-04-15", "2027-04-19")
+        )
+        // Jan 1 (Fri) to Apr 22 (Thu) 2027 has 80 weekdays minus 6 holidays = 74 teaching days
+        assertEquals(74, days)
+
+        val longWeekends = AttendanceCalculationEngine.detectLongWeekends(
+            listOf("2027-03-26" to "Good Friday", "2027-04-19" to "Mahavir Jayanti"),
+            fromDate = java.time.LocalDate.of(2027, 1, 1)
+        )
+        assertEquals(2, longWeekends.size)
+    }
+
+    @Test
+    fun timeConflictDetectorCatchesOverlappingClasses() {
+        val existing = listOf(instance("1", AttendanceStatus.NOT_CONFIRMED, date = "2027-01-12", start = "10:00"))
+        val overlap = AttendanceCalculationEngine.hasTimeConflict(existing, "2027-01-12", "10:30", "11:30")
+        assertEquals("1", overlap?.id)
+        val noOverlap = AttendanceCalculationEngine.hasTimeConflict(existing, "2027-01-12", "11:00", "12:00")
+        assertEquals(null, noOverlap)
+    }
 }

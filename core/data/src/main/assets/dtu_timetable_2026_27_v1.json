@@ -11,7 +11,7 @@
     "Sem Wise Timetable Even Sem 2026-27 V1 (33 pages)"
   ],
   "defaultStartDate": "2027-01-01",
-  "defaultEndDate": "2027-05-15",
+  "defaultEndDate": "2027-04-22",
   "labRooms": {
     "DSCA LAB": "AB3-006",
     "ML LAB": "AB3-015",
@@ -413,23 +413,36 @@
     },
     {
       "id": "AMB-06",
-      "title": "Session End Date & Official DTU Holidays Not in PDFs",
+      "title": "Teaching Period End Date Confirmed (22 Apr 2027)",
       "subjectCode": "SESSION",
       "sectionKey": "ALL",
       "batchGroup": null,
-      "description": "PDFs specify effective date 01.01.2027 (V1) for Even Semester 2026-27 but do not list semester end date or holiday calendar.",
-      "sourceA": "PDF Header: w.e.f. 01.01.2027 V1",
-      "sourceB": "Missing: End-semester date & official holiday notifications",
-      "recommendedResolution": "Verify default 2027-01-01 to 2027-05-15 & holidays in Profile / Calendar settings.",
-      "severity": "WARNING"
+      "description": "Default Semester 6 teaching period is 2027-01-01 to 2027-04-22. Official DTU 2027 holidays (Order F.1/2-683/Estt./2017/DTU/157 dated 17.12.2026) are preloaded; 6 holidays fall inside the Sem 6 teaching window.",
+      "sourceA": "Timetable PDF Header: w.e.f. 01.01.2027 V1",
+      "sourceB": "DTU Holiday Order dated 17.12.2026 (18 entries, 6 in Sem 6)",
+      "recommendedResolution": "Adjust dates anytime in Profile → Edit Profile using the Material 3 Date Picker if DTU issues a revision.",
+      "severity": "INFO"
     }
   ],
   "defaultHolidays": [
-    { "date": "2027-01-26", "title": "Republic Day", "type": "PUBLIC", "note": "National holiday — verify with DTU Academic Calendar" },
-    { "date": "2027-03-08", "title": "Maha Shivaratri", "type": "PUBLIC", "note": "Estimated date — verify with DTU Academic Calendar" },
-    { "date": "2027-03-22", "title": "Holi", "type": "PUBLIC", "note": "Estimated date — verify with DTU Academic Calendar" },
-    { "date": "2027-03-26", "title": "Good Friday", "type": "PUBLIC", "note": "Gazetted holiday — verify with DTU Academic Calendar" },
-    { "date": "2027-04-14", "title": "Dr. B.R. Ambedkar Jayanti", "type": "PUBLIC", "note": "National holiday — verify with DTU Academic Calendar" }
+    { "date": "2027-01-26", "title": "Republic Day", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-03-10", "title": "Id-ul-Fitr", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-03-23", "title": "Holi", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-03-26", "title": "Good Friday", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-04-15", "title": "Ram Navami", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-04-19", "title": "Mahavir Jayanti", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-05-17", "title": "Id-ul-Zuha (Bakrid)", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-05-20", "title": "Budha Purnima", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-06-16", "title": "Muharram", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-08-15", "title": "Independence Day", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-08-15", "title": "Milad-un Nabi or Id-e-Milad", "type": "PUBLIC", "note": "DTU Official Holiday (same date as Independence Day)" },
+    { "date": "2027-08-25", "title": "Janmashtami (Vaishnav)", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-10-02", "title": "Mahatma Gandhi's Birthday", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-10-09", "title": "Dussehra (Vijaya Dashmi)", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-10-15", "title": "Maharishi Valmiki's Birthday", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-10-29", "title": "Diwali (Deepavali)", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-11-14", "title": "Guru Nanak's Birthday", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" },
+    { "date": "2027-12-25", "title": "Christmas Day", "type": "PUBLIC", "note": "DTU Official Holiday (Order F.1/2-683/Estt./2017/DTU/157)" }
   ],
   "slots": [
     { "id": "IT6A_IT302_MON_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "10:00", "endTime": "12:00", "room": "AB3-007", "facultyCodes": ["SS"], "facultyNames": ["Prof. Seba Susan"], "batchGroup": null, "electiveGroup": null },

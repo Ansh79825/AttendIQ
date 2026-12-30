@@ -1,5 +1,7 @@
 package com.attendiq.app.feature.dashboard
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +31,7 @@ import androidx.compose.material.icons.rounded.EventBusy
 import androidx.compose.material.icons.rounded.FreeBreakfast
 import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MeetingRoom
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Schedule
@@ -37,21 +40,28 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.attendiq.app.AttendIQUiState
+import com.attendiq.app.R
+import com.attendiq.core.common.AttendanceCalculationEngine
 import com.attendiq.core.common.CampusClock
 import com.attendiq.core.designsystem.AnimatedAttendanceRing
 import com.attendiq.core.designsystem.AttendIQColors
@@ -85,27 +95,35 @@ fun DashboardScreen(
     val nextHoliday = state.holidays.firstOrNull { !CampusClock.parseDate(it.date).isBefore(today) }
     val nextExam = state.exams.firstOrNull { !CampusClock.parseDate(it.examDate).isBefore(today) }
     val pendingAssignments = state.assignments.filter { it.status != "COMPLETED" }.take(2)
+    val holidayDates = remember(state.holidays) { state.holidays.map { it.date }.toSet() }
+    var showTomorrow by remember { mutableStateOf(false) }
+    val displayedClasses = if (showTomorrow) state.tomorrowClasses else state.todayClasses
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 100.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Greeting & date header
+        // Greeting & date header with AttendIQ portrait branding
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Image(
+                    painter = painterResource(R.drawable.attendiq_logo),
+                    contentDescription = "AttendIQ",
+                    modifier = Modifier.size(44.dp).clip(CircleShape)
+                )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         "$greeting, ${profile?.fullName?.substringBefore(" ") ?: "Student"} 👋",
-                        style = MaterialTheme.typography.headlineMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        "${today.format(CampusClock.DISPLAY_DATE_FMT)} • Week $academicWeek • ${profile?.branchCode ?: "IT"} Sem ${profile?.semesterNumber ?: 6} ${profile?.sectionName ?: "A"} (${profile?.labBatch ?: "G1"})",
+                        "${today.format(CampusClock.DISPLAY_DATE_FMT)} • Week $academicWeek • ${state.remainingTeachingDays} teaching days left",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -122,6 +140,27 @@ fun DashboardScreen(
                             Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = AttendIQColors.WarningAmber, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(3.dp))
                             Text("${state.attendanceStreak}", style = MaterialTheme.typography.labelLarge, color = Color(0xFF92400E), fontWeight = FontWeight.ExtraBold)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Friendly Holiday Banner on DTU official holidays
+        if (state.todayHolidayTitles.isNotEmpty()) {
+            item {
+                val names = state.todayHolidayTitles.joinToString(" & ")
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Celebration, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(24.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text("Happy $names! 🎉", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+                            Text("You have no regular scheduled classes today.", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -297,28 +336,36 @@ fun DashboardScreen(
             }
         }
 
-        // Today's Classes
+        // Today / Tomorrow Schedule toggle
         item {
             SectionHeader(
-                title = "Today's Schedule (${state.todayClasses.size})",
-                subtitle = if (state.freePeriodsToday.isNotEmpty())
-                    "Free gap: ${state.freePeriodsToday.first().startTime}–${state.freePeriodsToday.first().endTime} (${state.freePeriodsToday.first().durationMinutes}m)"
-                else "Tap any class for details, notes, or rescheduling"
+                title = if (showTomorrow) "Tomorrow's Classes (${state.tomorrowClasses.size})" else "Today's Schedule (${state.todayClasses.size})",
+                subtitle = if (!showTomorrow && state.freePeriodsToday.isNotEmpty())
+                    "Next free gap: ${state.freePeriodsToday.first().startTime}–${state.freePeriodsToday.first().endTime} (${state.freePeriodsToday.first().durationMinutes}m)"
+                else "Tap any class for details, notes, or rescheduling",
+                trailing = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = !showTomorrow, onClick = { showTomorrow = false }, label = { Text("Today") })
+                        FilterChip(selected = showTomorrow, onClick = { showTomorrow = true }, label = { Text("Tmrw") })
+                    }
+                }
             )
         }
 
-        if (state.todayClasses.isEmpty()) {
+        if (displayedClasses.isEmpty()) {
             item {
                 EmptyStateCard(
                     icon = Icons.Rounded.EventBusy,
-                    title = "No Classes Today",
+                    title = if (showTomorrow) "No Classes Tomorrow" else "No Classes Today",
                     description = "Use this free day to revise notes, work on assignments, or plan upcoming exams!"
                 )
             }
         } else {
-            items(state.todayClasses, key = { it.id }) { lecture ->
+            items(displayedClasses, key = { it.id }) { lecture ->
                 LectureRowCard(
                     lecture = lecture,
+                    now = state.nowDateTime,
+                    holidayDates = holidayDates,
                     onClick = { onLectureClick(lecture) },
                     onQuickAttended = { onQuickMark(lecture, AttendanceStatus.ATTENDED) },
                     onQuickBunked = { onQuickMark(lecture, AttendanceStatus.BUNKED) }
@@ -384,12 +431,19 @@ private fun MiniStat(label: String, value: String, color: Color) {
 @Composable
 fun LectureRowCard(
     lecture: LectureInstanceModel,
+    now: java.time.LocalDateTime = CampusClock.nowDateTime(),
+    holidayDates: Set<String> = emptySet(),
     onClick: () -> Unit,
     onQuickAttended: () -> Unit,
     onQuickBunked: () -> Unit
 ) {
+    val lockInfo = remember(lecture, now, holidayDates) {
+        AttendanceCalculationEngine.getLockInfo(lecture, now, holidayDates)
+    }
+    val unlocked = !lockInfo.isAttendanceLocked
+
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().animateContentSize().clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
@@ -401,7 +455,7 @@ fun LectureRowCard(
             Box(
                 modifier = Modifier
                     .width(5.dp)
-                    .height(54.dp)
+                    .height(60.dp)
                     .clip(RoundedCornerShape(999.dp))
                     .background(Color(lecture.colorHex))
             )
@@ -424,29 +478,53 @@ fun LectureRowCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                AttendanceStatusChip(status = lecture.status)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AttendanceStatusChip(status = lecture.status)
+                    if (lecture.status == AttendanceStatus.NOT_CONFIRMED && !unlocked) {
+                        Text(
+                            if (lecture.lifecycle == com.attendiq.core.model.LectureLifecycle.IN_PROGRESS)
+                                "Unlocks in ${lockInfo.minutesUntilUnlock}m"
+                            else "Locked",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = AttendIQColors.WarningAmber,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
             }
             if (lecture.status == AttendanceStatus.NOT_CONFIRMED) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    FilledTonalIconButton(
-                        onClick = onQuickAttended,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = AttendIQColors.SafeGreenContainer,
-                            contentColor = AttendIQColors.SafeGreen
-                        ),
-                        modifier = Modifier.size(38.dp)
-                    ) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = "Mark Attended", modifier = Modifier.size(20.dp))
+                if (unlocked) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilledTonalIconButton(
+                            onClick = onQuickAttended,
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = AttendIQColors.SafeGreenContainer,
+                                contentColor = AttendIQColors.SafeGreen
+                            ),
+                            modifier = Modifier.size(38.dp)
+                        ) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = "Mark Attended", modifier = Modifier.size(20.dp))
+                        }
+                        FilledTonalIconButton(
+                            onClick = onQuickBunked,
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = AttendIQColors.DangerRedContainer,
+                                contentColor = AttendIQColors.DangerRed
+                            ),
+                            modifier = Modifier.size(38.dp)
+                        ) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Mark Bunked", modifier = Modifier.size(20.dp))
+                        }
                     }
-                    FilledTonalIconButton(
-                        onClick = onQuickBunked,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = AttendIQColors.DangerRedContainer,
-                            contentColor = AttendIQColors.DangerRed
-                        ),
-                        modifier = Modifier.size(38.dp)
+                } else {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.size(36.dp)
                     ) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Mark Bunked", modifier = Modifier.size(20.dp))
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Lock, contentDescription = "Attendance Locked", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                        }
                     }
                 }
             }

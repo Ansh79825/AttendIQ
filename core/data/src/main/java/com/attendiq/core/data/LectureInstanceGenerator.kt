@@ -36,9 +36,14 @@ object LectureInstanceGenerator {
             val matchesElective = if (slot.electiveGroup == null) {
                 true
             } else {
-                val exactKey = "${slot.electiveGroup}|${slot.subjectCode}"
-                selectedElectivePairs.contains(exactKey) ||
-                    (selectedElectivePairs.none { it.contains("|") } && selectedElectiveCodes.contains(slot.subjectCode))
+                // If student skipped all electives, NEVER include any elective slot!
+                if (selectedElectivePairs.isEmpty()) {
+                    false
+                } else {
+                    val exactKey = "${slot.electiveGroup}|${slot.subjectCode}"
+                    selectedElectivePairs.contains(exactKey) ||
+                        (selectedElectivePairs.none { it.contains("|") } && selectedElectiveCodes.contains(slot.subjectCode))
+                }
             }
             matchesElective
         }

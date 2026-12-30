@@ -1,12 +1,17 @@
 package com.attendiq.core.common
 
+import com.attendiq.core.model.AttendanceLockInfo
 import com.attendiq.core.model.AttendancePolicyMode
 import com.attendiq.core.model.AttendanceStatus
 import com.attendiq.core.model.AttendanceSummary
 import com.attendiq.core.model.LectureInstanceModel
 import com.attendiq.core.model.LectureLifecycle
 import com.attendiq.core.model.LectureType
+import com.attendiq.core.model.LongWeekendInfo
 import com.attendiq.core.model.RecoveryPrediction
+import java.time.DayOfWeek
+import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
 import kotlin.math.ceil
@@ -185,24 +190,134 @@ object AttendanceCalculationEngine {
 
     fun resolveLifecycle(
         instance: LectureInstanceModel,
-        now: LocalDateTime = CampusClock.nowDateTime()
+        now: LocalDateTime = CampusClock.nowDateTime(),
+        holidayDates: Set<String> = emptySet()
     ): LectureLifecycle {
+        if (!instance.isExtraClass && instance.date in holidayDates) return LectureLifecycle.HOLIDAY
         return when (instance.status) {
             AttendanceStatus.ATTENDED, AttendanceStatus.BUNKED, AttendanceStatus.ABSENT -> LectureLifecycle.RECORDED
             AttendanceStatus.CANCELLED -> LectureLifecycle.CANCELLED
             AttendanceStatus.RESCHEDULED -> LectureLifecycle.RESCHEDULED
             AttendanceStatus.NOT_CONFIRMED -> {
-                val date = CampusClock.parseDate(instance.date)
-                val start = LocalDateTime.of(date, CampusClock.parseTime(instance.startTime))
-                val end = LocalDateTime.of(date, CampusClock.parseTime(instance.endTime))
+                val start = CampusClock.startDateTime(instance.date, instance.startTime)
+                val end = CampusClock.endDateTime(instance.date, instance.endTime)
                 when {
-                    now.isAfter(end) -> LectureLifecycle.AWAITING_CONFIRMATION
-                    !now.isBefore(start) && !now.isAfter(end) -> LectureLifecycle.IN_PROGRESS
-                    now.isBefore(start) && java.time.Duration.between(now, start).toMinutes() <= 60 -> LectureLifecycle.UPCOMING
+                    !now.isBefore(end) -> LectureLifecycle.AWAITING_CONFIRMATION
+                    !now.isBefore(start) -> LectureLifecycle.IN_PROGRESS
+                    now.isBefore(start) && Duration.between(now, start).toMinutes() <= 60 -> LectureLifecycle.UPCOMING
                     else -> LectureLifecycle.SCHEDULED
                 }
             }
         }
+    }
+
+    /**
+     * Strict time-based attendance marking gate (enforced in BOTH repository & UI).
+     * Students CANNOT mark Attended, Bunked, or Absent before the lecture's exact end time
+     * in Asia/Kolkata. Cancellation and rescheduling reports remain allowed anytime.
+     */
+    fun canMarkStatus(
+        instance: LectureInstanceModel,
+        status: AttendanceStatus,
+        now: LocalDateTime = CampusClock.nowDateTime(),
+        holidayDates: Set<String> = emptySet()
+    ): Boolean {
+        if (status == AttendanceStatus.CANCELLED || status == AttendanceStatus.RESCHEDULED || status == AttendanceStatus.NOT_CONFIRMED) {
+            return true
+        }
+        if (!instance.isExtraClass && instance.date in holidayDates) return false
+        val end = CampusClock.endDateTime(instance.date, instance.endTime)
+        return !now.isBefore(end)
+    }
+
+    fun getLockInfo(
+        instance: LectureInstanceModel,
+        now: LocalDateTime = CampusClock.nowDateTime(),
+        holidayDates: Set<String> = emptySet()
+    ): AttendanceLockInfo {
+        if (!instance.isExtraClass && instance.date in holidayDates) {
+            return AttendanceLockInfo(true, 0L, "University holiday — no regular lecture scheduled.")
+        }
+        if (instance.status == AttendanceStatus.CANCELLED) {
+            return AttendanceLockInfo(false, 0L, "Lecture cancelled by faculty.")
+        }
+        val start = CampusClock.startDateTime(instance.date, instance.startTime)
+        val end = CampusClock.endDateTime(instance.date, instance.endTime)
+        return when {
+            now.isBefore(start) -> AttendanceLockInfo(
+                isAttendanceLocked = true,
+                minutesUntilUnlock = max(1L, Duration.between(now, end).toMinutes()),
+                lockMessage = "Attendance unlocks after the lecture ends."
+            )
+            now.isBefore(end) -> {
+                val minsLeft = max(1L, ceil(Duration.between(now, end).toMillis() / 60_000.0).toLong())
+                AttendanceLockInfo(
+                    isAttendanceLocked = true,
+                    minutesUntilUnlock = minsLeft,
+                    lockMessage = "Class in progress — attendance unlocks in $minsLeft ${if (minsLeft == 1L) "minute" else "minutes"}."
+                )
+            }
+            else -> AttendanceLockInfo(
+                isAttendanceLocked = false,
+                minutesUntilUnlock = 0L,
+                lockMessage = "How was your class? Mark your attendance."
+            )
+        }
+    }
+
+    fun hasTimeConflict(
+        existing: List<LectureInstanceModel>,
+        dateIso: String,
+        startTime: String,
+        endTime: String,
+        excludeId: String? = null
+    ): LectureInstanceModel? {
+        val newStart = runCatching { CampusClock.parseTime(startTime) }.getOrNull() ?: return null
+        val newEnd = runCatching { CampusClock.parseTime(endTime) }.getOrNull() ?: return null
+        if (!newEnd.isAfter(newStart)) return null
+        return existing.firstOrNull { item ->
+            item.id != excludeId &&
+                item.date == dateIso &&
+                item.status != AttendanceStatus.CANCELLED &&
+                item.status != AttendanceStatus.RESCHEDULED &&
+                runCatching {
+                    val s = CampusClock.parseTime(item.startTime)
+                    val e = CampusClock.parseTime(item.endTime)
+                    newStart.isBefore(e) && newEnd.isAfter(s)
+                }.getOrDefault(false)
+        }
+    }
+
+    fun detectLongWeekends(holidays: List<Pair<String, String>>, fromDate: LocalDate = CampusClock.today()): List<LongWeekendInfo> {
+        val uniqueByDate = holidays.groupBy { it.first }
+        val result = mutableListOf<LongWeekendInfo>()
+        for ((iso, entries) in uniqueByDate.toSortedMap()) {
+            val d = runCatching { CampusClock.parseDate(iso) }.getOrNull() ?: continue
+            if (d.isBefore(fromDate)) continue
+            when (d.dayOfWeek) {
+                DayOfWeek.MONDAY -> result.add(
+                    LongWeekendInfo(
+                        title = entries.joinToString(" & ") { it.second },
+                        startDate = d.minusDays(2).format(CampusClock.DATE_FMT),
+                        endDate = iso,
+                        totalDays = 3
+                    )
+                )
+                DayOfWeek.FRIDAY -> result.add(
+                    LongWeekendInfo(
+                        title = entries.joinToString(" & ") { it.second },
+                        startDate = iso,
+                        endDate = d.plusDays(2).format(CampusClock.DATE_FMT),
+                        totalDays = 3
+                    )
+                )
+                DayOfWeek.TUESDAY -> if (uniqueByDate.containsKey(d.minusDays(1).format(CampusClock.DATE_FMT))) {
+                    result.add(LongWeekendInfo(entries.joinToString(" & ") { it.second }, d.minusDays(3).format(CampusClock.DATE_FMT), iso, 4))
+                }
+                else -> {}
+            }
+        }
+        return result
     }
 
     fun calculateAttendanceStreak(instances: List<LectureInstanceModel>): Int {

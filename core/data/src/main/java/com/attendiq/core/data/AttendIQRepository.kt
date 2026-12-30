@@ -73,8 +73,44 @@ class AttendIQRepository @Inject constructor(
     }
 
     suspend fun ensureSeeded() = withContext(Dispatchers.IO) {
-        if (catalogDao.countSlots() > 0) return@withContext
         val ds = loadDataset()
+        // Always ensure all 18 official DTU 2027 holidays are present (safe on v1->v2 upgrade)
+        productivityDao.insertHolidaysIgnore(
+            ds.defaultHolidays.mapIndexed { idx, h ->
+                HolidayEntity(
+                    id = "HOL_DTU_${h.date}_$idx",
+                    date = h.date,
+                    title = h.title,
+                    type = h.type.name,
+                    note = h.note
+                )
+            }
+        )
+        // Always update AMB-06 metadata flag smoothly
+        ds.ambiguities.find { it.id == "AMB-06" }?.let { amb ->
+            catalogDao.insertAmbiguityFlags(
+                listOf(
+                    AmbiguityFlagEntity(
+                        id = amb.id,
+                        title = amb.title,
+                        subjectCode = amb.subjectCode,
+                        sectionKey = amb.sectionKey,
+                        batchGroup = amb.batchGroup,
+                        description = amb.description,
+                        sourceA = amb.sourceA,
+                        sourceB = amb.sourceB,
+                        recommendedResolution = amb.recommendedResolution,
+                        severity = amb.severity
+                    )
+                )
+            )
+        }
+        // Clean up any future unmarked regular lectures that landed on newly added DTU holidays
+        val holidayDates = ds.defaultHolidays.map { it.date }.distinct()
+        if (holidayDates.isNotEmpty()) {
+            lectureDao.deleteUnmarkedOnDates(holidayDates)
+        }
+        if (catalogDao.countSlots() > 0) return@withContext
 
         val branches = ds.sections.map {
             BranchEntity(code = it.branchCode, name = it.branchName, department = ds.department)
@@ -301,8 +337,10 @@ class AttendIQRepository @Inject constructor(
             )
         )
         if (preservePastMarkedRecords) {
-            // Only remove future unmarked instances so historical attendance is never lost!
-            lectureDao.deleteFutureUnmarkedInstances(CampusClock.today().format(CampusClock.DATE_FMT))
+            // Remove all unmarked regular instances (keeping every marked record, note & extra class safe!)
+            // so changing electives, batch, or session end date never leaves stale/unselected classes behind.
+            lectureDao.deleteAllUnmarkedRegularInstances()
+            lectureDao.deleteUnmarkedAfterEndDate(profile.sessionEndDate)
         }
         regenerateInstancesForProfile(profile)
     }
@@ -342,10 +380,15 @@ class AttendIQRepository @Inject constructor(
         combine(
             lectureDao.observeAllInstances(),
             lectureDao.observeAllAttendance(),
-            notesDao.observeAllNotes()
-        ) { instances, records, notes ->
+            notesDao.observeAllNotes(),
+            productivityDao.observeHolidays()
+        ) { instances, records, notes, holidays ->
             val recordMap = records.associateBy { it.lectureInstanceId }
             val noteCounts = notes.mapNotNull { it.lectureInstanceId }.groupingBy { it }.eachCount()
+            val holidayDates = holidays
+                .filter { it.type == HolidayType.PUBLIC.name || it.type == HolidayType.ACADEMIC_BREAK.name }
+                .map { it.date }
+                .toSet()
             val now = CampusClock.nowDateTime()
             instances.map { e ->
                 val rec = recordMap[e.id]
@@ -375,7 +418,7 @@ class AttendIQRepository @Inject constructor(
                     markedAtEpochMillis = rec?.markedAt,
                     noteCount = noteCounts[e.id] ?: 0
                 )
-                base.copy(lifecycle = AttendanceCalculationEngine.resolveLifecycle(base, now))
+                base.copy(lifecycle = AttendanceCalculationEngine.resolveLifecycle(base, now, holidayDates))
             }
         }
 
@@ -384,9 +427,37 @@ class AttendIQRepository @Inject constructor(
         status: AttendanceStatus,
         reason: String? = null,
         source: String = "USER"
-    ) = withContext(Dispatchers.IO) {
-        val instance = lectureDao.getInstanceById(lectureInstanceId) ?: return@withContext
+    ): Result<AttendanceStatus?> = withContext(Dispatchers.IO) {
+        val instance = lectureDao.getInstanceById(lectureInstanceId)
+            ?: return@withContext Result.failure(IllegalArgumentException("Lecture not found."))
+        val holidayDates = productivityDao.getHolidaysOnce()
+            .filter { it.type == HolidayType.PUBLIC.name || it.type == HolidayType.ACADEMIC_BREAK.name }
+            .map { it.date }
+            .toSet()
+
+        val model = LectureInstanceModel(
+            id = instance.id,
+            timetableSlotId = instance.timetableSlotId,
+            sectionKey = instance.sectionKey,
+            subjectCode = instance.subjectCode,
+            subjectName = instance.subjectName,
+            lectureType = runCatching { LectureType.valueOf(instance.lectureType) }.getOrDefault(LectureType.THEORY),
+            date = instance.date,
+            startTime = instance.startTime,
+            endTime = instance.endTime,
+            room = instance.room,
+            facultyName = instance.facultyName,
+            isExtraClass = instance.isExtraClass
+        )
+
+        // STRICT REPOSITORY-LAYER TIME LOCK (cannot be bypassed via UI, Notification, Widget or bulk action!)
+        if (!AttendanceCalculationEngine.canMarkStatus(model, status, CampusClock.nowDateTime(), holidayDates)) {
+            val info = AttendanceCalculationEngine.getLockInfo(model, CampusClock.nowDateTime(), holidayDates)
+            return@withContext Result.failure(IllegalStateException(info.lockMessage))
+        }
+
         val existing = lectureDao.getAttendanceForInstance(lectureInstanceId)
+        val previousStatus = existing?.let { runCatching { AttendanceStatus.valueOf(it.status) }.getOrNull() }
         val recordId = existing?.id ?: "att_$lectureInstanceId"
         lectureDao.upsertAttendance(
             AttendanceRecordEntity(
@@ -400,7 +471,22 @@ class AttendIQRepository @Inject constructor(
                 updatedAt = System.currentTimeMillis()
             )
         )
+        Result.success(previousStatus)
     }
+
+    suspend fun undoAttendance(lectureInstanceId: String, previousStatus: AttendanceStatus?) = withContext(Dispatchers.IO) {
+        if (previousStatus == null || previousStatus == AttendanceStatus.NOT_CONFIRMED) {
+            lectureDao.deleteAttendanceForInstance(lectureInstanceId)
+        } else {
+            markAttendance(lectureInstanceId, previousStatus, reason = "Undo restore", source = "UNDO")
+        }
+    }
+
+    suspend fun getFilteredSlotsForProfile(profile: StudentProfileModel): List<TimetableSlotModel> =
+        withContext(Dispatchers.IO) {
+            val all = catalogDao.getSlotsForSection(profile.sectionKey, profile.semesterNumber).map { it.toModel() }
+            LectureInstanceGenerator.filterSlotsForProfile(all, profile)
+        }
 
     suspend fun rescheduleLecture(
         originalInstanceId: String,
@@ -519,7 +605,10 @@ class AttendIQRepository @Inject constructor(
     suspend fun deleteExam(item: ExaminationEntity) = productivityDao.deleteExam(item)
 
     fun observeHolidays() = productivityDao.observeHolidays()
-    suspend fun saveHoliday(item: HolidayEntity) = productivityDao.upsertHoliday(item)
+    suspend fun saveHoliday(item: HolidayEntity) {
+        productivityDao.upsertHoliday(item)
+        lectureDao.deleteUnmarkedOnDates(listOf(item.date))
+    }
     suspend fun deleteHoliday(item: HolidayEntity) = productivityDao.deleteHoliday(item)
 
     fun observeTodos() = productivityDao.observeTodos()
@@ -542,24 +631,38 @@ class AttendIQRepository @Inject constructor(
     suspend fun getNextUpcomingInstancesForReminders(limit: Int = 25): List<LectureInstanceModel> {
         val profile = getActiveProfileOnce() ?: return emptyList()
         val today = CampusClock.today().format(CampusClock.DATE_FMT)
-        return lectureDao.getUpcomingInstances(profile.sectionKey, today).take(limit).map { e ->
-            LectureInstanceModel(
-                id = e.id,
-                timetableSlotId = e.timetableSlotId,
-                sectionKey = e.sectionKey,
-                subjectCode = e.subjectCode,
-                subjectName = e.subjectName,
-                lectureType = runCatching { LectureType.valueOf(e.lectureType) }.getOrDefault(LectureType.THEORY),
-                date = e.date,
-                startTime = e.startTime,
-                endTime = e.endTime,
-                room = e.room,
-                facultyName = e.facultyName,
-                batchGroup = e.batchGroup,
-                electiveGroup = e.electiveGroup,
-                colorHex = e.colorHex
-            )
-        }
+        val holidayDates = productivityDao.getHolidaysOnce()
+            .filter { it.type == HolidayType.PUBLIC.name || it.type == HolidayType.ACADEMIC_BREAK.name }
+            .map { it.date }
+            .toSet()
+        val cancelledIds = lectureDao.getAllAttendanceOnce()
+            .filter { it.status == AttendanceStatus.CANCELLED.name || it.status == AttendanceStatus.RESCHEDULED.name }
+            .map { it.lectureInstanceId }
+            .toSet()
+        return lectureDao.getUpcomingInstances(profile.sectionKey, today)
+            .filter { it.date <= profile.sessionEndDate }
+            .filter { it.isExtraClass || it.date !in holidayDates }
+            .filter { it.id !in cancelledIds }
+            .take(limit)
+            .map { e ->
+                LectureInstanceModel(
+                    id = e.id,
+                    timetableSlotId = e.timetableSlotId,
+                    sectionKey = e.sectionKey,
+                    subjectCode = e.subjectCode,
+                    subjectName = e.subjectName,
+                    lectureType = runCatching { LectureType.valueOf(e.lectureType) }.getOrDefault(LectureType.THEORY),
+                    date = e.date,
+                    startTime = e.startTime,
+                    endTime = e.endTime,
+                    room = e.room,
+                    facultyName = e.facultyName,
+                    batchGroup = e.batchGroup,
+                    electiveGroup = e.electiveGroup,
+                    isExtraClass = e.isExtraClass,
+                    colorHex = e.colorHex
+                )
+            }
     }
 
     suspend fun exportLocalBackupJson(): String = withContext(Dispatchers.IO) {

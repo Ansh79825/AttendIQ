@@ -1,5 +1,6 @@
 package com.attendiq.app.feature.attendance
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -8,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,6 +24,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.EventRepeat
 import androidx.compose.material.icons.rounded.HourglassEmpty
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.ReportProblem
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -32,6 +36,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,15 +52,19 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.attendiq.core.common.AttendanceCalculationEngine
 import com.attendiq.core.common.CampusClock
 import com.attendiq.core.designsystem.AttendIQColors
 import com.attendiq.core.model.AttendanceStatus
 import com.attendiq.core.model.LectureInstanceModel
+import java.time.LocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AttendanceActionSheet(
     instance: LectureInstanceModel,
+    now: LocalDateTime,
+    holidayDates: Set<String>,
     onDismiss: () -> Unit,
     onMark: (AttendanceStatus, String?) -> Unit,
     onSaveFeedbackNote: (title: String, content: String, rating: Int, doubts: String, topics: String, hw: String) -> Unit,
@@ -63,7 +72,10 @@ fun AttendanceActionSheet(
     onReportCancellation: (message: String) -> Unit
 ) {
     val haptics = LocalHapticFeedback.current
-    var mode by remember { mutableStateOf("MARK") } // MARK, NOTE, RESCHEDULE
+    val lockInfo = remember(instance, now, holidayDates) {
+        AttendanceCalculationEngine.getLockInfo(instance, now, holidayDates)
+    }
+    var mode by remember { mutableStateOf("MARK") }
     var reason by remember { mutableStateOf("") }
 
     var noteTitle by remember { mutableStateOf("${instance.subjectCode} • ${CampusClock.formatShortDate(instance.date)}") }
@@ -82,9 +94,11 @@ fun AttendanceActionSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -98,15 +112,31 @@ fun AttendanceActionSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            if (!instance.ambiguityNote.isNullOrBlank()) {
-                Text(
-                    "Note: Flagged timetable discrepancy (${instance.ambiguityNote}). Check Profile → Timetable Audit.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = AttendIQColors.WarningAmber
-                )
+            // Live lock / unlock status banner with smooth AnimatedContent transition
+            AnimatedContent(targetState = lockInfo.isAttendanceLocked, label = "lockBanner") { locked ->
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (locked) AttendIQColors.WarningAmberContainer else AttendIQColors.SafeGreenContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            if (locked) Icons.Rounded.Lock else Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = if (locked) AttendIQColors.WarningAmber else AttendIQColors.SafeGreen,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            lockInfo.lockMessage,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (locked) Color(0xFF78350F) else Color(0xFF14532D)
+                        )
+                    }
+                }
             }
 
-            // Mode switcher chips
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = mode == "MARK", onClick = { mode = "MARK" }, label = { Text("Attendance") })
                 FilterChip(
@@ -125,9 +155,10 @@ fun AttendanceActionSheet(
 
             when (mode) {
                 "MARK" -> {
-                    Text("What happened in this class?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    val unlocked = !lockInfo.isAttendanceLocked
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                         Button(
+                            enabled = unlocked,
                             onClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onMark(AttendanceStatus.ATTENDED, reason.ifBlank { null })
@@ -137,11 +168,12 @@ fun AttendanceActionSheet(
                             colors = ButtonDefaults.buttonColors(containerColor = AttendIQColors.SafeGreen),
                             shape = RoundedCornerShape(14.dp)
                         ) {
-                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(if (unlocked) Icons.Rounded.CheckCircle else Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("Attended", fontWeight = FontWeight.Bold)
                         }
                         Button(
+                            enabled = unlocked,
                             onClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onMark(AttendanceStatus.BUNKED, reason.ifBlank { null })
@@ -151,7 +183,7 @@ fun AttendanceActionSheet(
                             colors = ButtonDefaults.buttonColors(containerColor = AttendIQColors.DangerRed),
                             shape = RoundedCornerShape(14.dp)
                         ) {
-                            Icon(Icons.Rounded.Cancel, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(if (unlocked) Icons.Rounded.Cancel else Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("Bunked", fontWeight = FontWeight.Bold)
                         }
@@ -159,6 +191,7 @@ fun AttendanceActionSheet(
 
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(
+                            enabled = unlocked,
                             onClick = {
                                 onMark(AttendanceStatus.ABSENT, reason.ifBlank { null })
                                 onDismiss()
@@ -166,8 +199,13 @@ fun AttendanceActionSheet(
                             modifier = Modifier.weight(1f).height(44.dp),
                             shape = RoundedCornerShape(14.dp)
                         ) {
+                            if (!unlocked) {
+                                Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(14.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                            }
                             Text("Absent", fontWeight = FontWeight.SemiBold)
                         }
+                        // Genuine cancellation allowed ANYTIME (before/during/after lecture)!
                         OutlinedButton(
                             onClick = {
                                 onMark(AttendanceStatus.CANCELLED, reason.ifBlank { "Cancelled by faculty" })
@@ -195,13 +233,8 @@ fun AttendanceActionSheet(
                         Text("Leave as Not Confirmed (Pending)")
                     }
 
-                    OutlinedTextField(
-                        value = reason,
-                        onValueChange = { reason = it },
-                        label = { Text("Optional remark / reason") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
+                    OutlinedTextField(value = reason, onValueChange = { reason = it }, label = { Text("Optional remark / reason") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Text("Time lock uses Asia/Kolkata device time (offline mode is not tamper-proof).", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                     TextButton(onClick = {
                         onReportCancellation("Reported cancelled by student (${reason.ifBlank { "unverified" }})")
@@ -226,19 +259,15 @@ fun AttendanceActionSheet(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Skip") }
-                        Button(
-                            onClick = {
-                                onSaveFeedbackNote(noteTitle, noteContent, rating, noteDoubts, noteTopics, noteHw)
-                                onDismiss()
-                            },
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Save Note") }
+                        Button(onClick = {
+                            onSaveFeedbackNote(noteTitle, noteContent, rating, noteDoubts, noteTopics, noteHw)
+                            onDismiss()
+                        }, modifier = Modifier.weight(1f)) { Text("Save Note") }
                     }
                 }
 
                 "RESCHEDULE" -> {
                     Text("Reschedule Without Double Counting", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Marks original slot as Rescheduled (excluded from count) and creates a linked replacement class.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedTextField(value = reschedDate, onValueChange = { reschedDate = it }, label = { Text("New Date (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(value = reschedStart, onValueChange = { reschedStart = it }, label = { Text("Start (HH:mm)") }, modifier = Modifier.weight(1f), singleLine = true)

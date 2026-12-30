@@ -108,11 +108,11 @@ class LectureReminderScheduler(private val context: Context) {
             }
 
             if (postEnabled) {
+                // Send actionable prompt immediately after the scheduled lecture ends!
                 val triggerMillis = LocalDateTime.of(date, end)
-                    .plusMinutes(2)
                     .atZone(zone).toInstant().toEpochMilli()
                 if (triggerMillis > nowMillis) {
-                    val body = "What happened in ${item.subjectCode} (${item.subjectName})? Tap an action to log attendance."
+                    val body = "How was your ${item.subjectCode} (${item.subjectName}) class? Mark your attendance."
                     scheduleSingle(
                         alarmManager = alarmManager,
                         requestCode = ("POST_${item.id}").hashCode(),
@@ -161,6 +161,22 @@ class LectureReminderScheduler(private val context: Context) {
         }
     }
 
+    fun cancelForInstance(instanceId: String) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        listOf("PRE_$instanceId", "POST_$instanceId").forEach { key ->
+            val pi = PendingIntent.getBroadcast(
+                context,
+                key.hashCode(),
+                Intent(context, LectureAlarmReceiver::class.java),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+            if (pi != null) {
+                alarmManager.cancel(pi)
+                pi.cancel()
+            }
+        }
+    }
+
     private fun scheduleDailySummaryWorker() {
         val req = PeriodicWorkRequestBuilder<DailyAcademicSummaryWorker>(24, TimeUnit.HOURS).build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
@@ -194,7 +210,7 @@ class LectureAlarmReceiver : BroadcastReceiver() {
         if (phase == "POST") {
             builder.addAction(0, "Attended", actionIntent(context, notifId, instanceId, AttendanceStatus.ATTENDED, 1))
             builder.addAction(0, "Bunked", actionIntent(context, notifId, instanceId, AttendanceStatus.BUNKED, 2))
-            builder.addAction(0, "Cancelled", actionIntent(context, notifId, instanceId, AttendanceStatus.CANCELLED, 3))
+            builder.addAction(0, "Absent", actionIntent(context, notifId, instanceId, AttendanceStatus.ABSENT, 3))
         }
 
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { launch ->
@@ -249,8 +265,11 @@ class NotificationActionReceiver : BroadcastReceiver() {
         val entryPoint = EntryPointAccessors.fromApplication(context.applicationContext, NotificationEntryPoint::class.java)
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                entryPoint.repository().markAttendance(instanceId, status, source = "NOTIFICATION")
-                NotificationManagerCompat.from(context).cancel(notifId)
+                // Repository enforces strict time-lock so notification actions cannot mark prematurely!
+                val res = entryPoint.repository().markAttendance(instanceId, status, source = "NOTIFICATION")
+                if (res.isSuccess) {
+                    NotificationManagerCompat.from(context).cancel(notifId)
+                }
             } finally {
                 pendingResult.finish()
             }

@@ -1,6 +1,11 @@
 package com.attendiq.app.feature.profile
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -35,6 +40,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,18 +53,25 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.attendiq.app.AttendIQUiState
+import com.attendiq.app.R
 import com.attendiq.core.common.CampusClock
+import java.time.Instant
+import java.time.ZoneOffset
 import com.attendiq.core.database.NotificationPreferenceEntity
 import com.attendiq.core.designsystem.AttendIQColors
 import com.attendiq.core.designsystem.SectionHeader
@@ -64,7 +79,7 @@ import com.attendiq.core.model.AttendancePolicyMode
 import com.attendiq.core.model.HolidayType
 import com.attendiq.core.model.StudentProfileModel
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     state: AttendIQUiState,
@@ -89,6 +104,7 @@ fun ProfileScreen(
 ) {
     val profile = state.profile
     var showEditProfile by remember { mutableStateOf(false) }
+    var showEditElectives by remember { mutableStateOf(false) }
     var showRestoreDialog by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showAssignmentDialog by remember { mutableStateOf(false) }
@@ -105,21 +121,31 @@ fun ProfileScreen(
             Text("Profile & Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
         }
 
-        // Student Profile Card
+        // Student Profile Card with portrait branding
         item {
             Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(profile?.fullName ?: "Student", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                    if (!profile?.rollNumber.isNullOrBlank()) Text("Roll: ${profile?.rollNumber}", style = MaterialTheme.typography.bodySmall)
-                    Text("${profile?.branchCode ?: "IT"} • Sem ${profile?.semesterNumber ?: 6} • Section ${profile?.sectionName ?: "A"} • Batch ${profile?.labBatch ?: "G1"}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-                    Text("Session: ${profile?.sessionStartDate} → ${profile?.sessionEndDate} • Target ${profile?.targetPercentage?.toInt() ?: 75}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { showEditProfile = true }) { Text("Edit Profile / Batch") }
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Image(
+                            painter = painterResource(R.drawable.attendiq_logo),
+                            contentDescription = "AttendIQ Logo",
+                            modifier = Modifier.size(54.dp).clip(CircleShape)
+                        )
+                        Column {
+                            Text(profile?.fullName ?: "Student", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                            if (!profile?.rollNumber.isNullOrBlank()) Text("Roll: ${profile?.rollNumber}", style = MaterialTheme.typography.bodySmall)
+                            Text("${profile?.branchCode ?: "IT"} • Sem ${profile?.semesterNumber ?: 6} • Section ${profile?.sectionName ?: "A"} • Batch ${profile?.labBatch ?: "G1"}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                    Text("Teaching Period: ${profile?.sessionStartDate} → ${profile?.sessionEndDate} • Target ${profile?.targetPercentage?.toInt() ?: 75}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Electives Enrolled: ${profile?.selectedElectives?.size ?: 0}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { showEditProfile = true }) { Text("Edit Profile / Dates") }
+                        OutlinedButton(onClick = { showEditElectives = true }) { Text("Edit Electives") }
                         OutlinedButton(onClick = onCloudSync) {
                             Icon(Icons.Rounded.CloudOff, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Sync Status")
+                            Text("Sync")
                         }
                     }
                 }
@@ -308,6 +334,8 @@ fun ProfileScreen(
         var target by remember { mutableStateOf(profile.targetPercentage.toInt().toString()) }
         var start by remember { mutableStateOf(profile.sessionStartDate) }
         var end by remember { mutableStateOf(profile.sessionEndDate) }
+        var pickerTarget by remember { mutableStateOf<String?>(null) }
+
         AlertDialog(
             onDismissRequest = { showEditProfile = false },
             title = { Text("Edit Profile (Keeps History)") },
@@ -321,8 +349,8 @@ fun ProfileScreen(
                         }
                     }
                     OutlinedTextField(value = target, onValueChange = { target = it.filter(Char::isDigit) }, label = { Text("Target %") }, singleLine = true)
-                    OutlinedTextField(value = start, onValueChange = { start = it }, label = { Text("Session Start") }, singleLine = true)
-                    OutlinedTextField(value = end, onValueChange = { end = it }, label = { Text("Session End") }, singleLine = true)
+                    OutlinedButton(onClick = { pickerTarget = "START" }, modifier = Modifier.fillMaxWidth()) { Text("Start: $start") }
+                    OutlinedButton(onClick = { pickerTarget = "END" }, modifier = Modifier.fillMaxWidth()) { Text("Teaching End: $end") }
                 }
             },
             confirmButton = {
@@ -333,14 +361,80 @@ fun ProfileScreen(
                             rollNumber = roll.trim(),
                             labBatch = batch,
                             targetPercentage = (target.toDoubleOrNull() ?: 75.0).coerceIn(50.0, 99.0),
-                            sessionStartDate = start.trim(),
-                            sessionEndDate = end.trim()
+                            sessionStartDate = start,
+                            sessionEndDate = end
                         )
                     )
                     showEditProfile = false
                 }) { Text("Save") }
             },
             dismissButton = { TextButton(onClick = { showEditProfile = false }) { Text("Cancel") } }
+        )
+
+        pickerTarget?.let { which ->
+            val curIso = if (which == "START") start else end
+            val initMillis = runCatching { CampusClock.parseDate(curIso).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli() }.getOrNull()
+            val dp = rememberDatePickerState(initialSelectedDateMillis = initMillis)
+            DatePickerDialog(
+                onDismissRequest = { pickerTarget = null },
+                confirmButton = {
+                    TextButton(onClick = {
+                        dp.selectedDateMillis?.let { ms ->
+                            val iso = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate().format(CampusClock.DATE_FMT)
+                            if (which == "START") start = iso else end = iso
+                        }
+                        pickerTarget = null
+                    }) { Text("Confirm") }
+                },
+                dismissButton = { TextButton(onClick = { pickerTarget = null }) { Text("Cancel") } }
+            ) { DatePicker(state = dp) }
+        }
+    }
+
+    if (showEditElectives && profile != null) {
+        val sec = state.dataset?.sections?.firstOrNull { it.key == profile.sectionKey }
+        val chosen = remember(profile.selectedElectives) {
+            mutableStateListOf<String>().apply { addAll(profile.selectedElectives) }
+        }
+        AlertDialog(
+            onDismissRequest = { showEditElectives = false },
+            title = { Text("Edit Electives (Keeps History)") },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Unselect any slot to skip it. Historical marked attendance & notes are always preserved.", style = MaterialTheme.typography.bodySmall)
+                    if (sec == null || sec.electiveSlots.isEmpty()) {
+                        Text("No elective slots configured for this section.")
+                    } else {
+                        sec.electiveSlots.forEach { slot ->
+                            Text(slot.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            val slotKeys = slot.options.map { it.key }.toSet()
+                            val activeForSlot = chosen.firstOrNull { it in slotKeys }
+                            FilterChip(
+                                selected = activeForSlot == null,
+                                onClick = { chosen.removeAll(slotKeys) },
+                                label = { Text("No Subject / Not Enrolled") }
+                            )
+                            slot.options.forEach { opt ->
+                                FilterChip(
+                                    selected = activeForSlot == opt.key,
+                                    onClick = {
+                                        chosen.removeAll(slotKeys)
+                                        chosen.add(opt.key)
+                                    },
+                                    label = { Text("${opt.subjectCode} [${opt.electiveGroup}]") }
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    onUpdateProfile(profile.copy(selectedElectives = chosen.toList()))
+                    showEditElectives = false
+                }) { Text("Save Electives") }
+            },
+            dismissButton = { TextButton(onClick = { showEditElectives = false }) { Text("Cancel") } }
         )
     }
 

@@ -30,21 +30,27 @@ import com.attendiq.core.model.HolidayType
 import com.attendiq.core.model.LectureInstanceModel
 import com.attendiq.core.model.LectureLifecycle
 import com.attendiq.core.model.LectureType
+import com.attendiq.core.model.LongWeekendInfo
 import com.attendiq.core.model.RecoveryPrediction
 import com.attendiq.core.model.StudentProfileModel
 import com.attendiq.core.model.TimetableDataset
+import com.attendiq.core.model.TimetableSlotModel
 import com.attendiq.core.notifications.LectureReminderScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
 import java.time.YearMonth
 import java.util.UUID
 import javax.inject.Inject
@@ -71,7 +77,15 @@ data class AttendIQUiState(
     val notificationPref: NotificationPreferenceEntity = NotificationPreferenceEntity(),
     val allInstances: List<LectureInstanceModel> = emptyList(),
     val todayClasses: List<LectureInstanceModel> = emptyList(),
+    val tomorrowClasses: List<LectureInstanceModel> = emptyList(),
+    val todayHolidayTitles: List<String> = emptyList(),
+    val remainingTeachingDays: Int = 0,
+    val longWeekends: List<LongWeekendInfo> = emptyList(),
+    val filteredSlots: List<TimetableSlotModel> = emptyList(),
+    val subjectColors: Map<String, Long> = emptyMap(),
+    val nowDateTime: LocalDateTime = CampusClock.nowDateTime(),
     val nextLecture: LectureInstanceModel? = null,
+    val undoPayload: Triple<String, AttendanceStatus?, String>? = null,
     val minutesToNextLecture: Long? = null,
     val pendingLectures: List<LectureInstanceModel> = emptyList(),
     val overallSummary: AttendanceSummary = AttendanceSummary(null, 0, 0, 0, 0, 0, 0),
@@ -93,6 +107,7 @@ data class AttendIQUiState(
     val statusBanner: String? = null
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AttendIQViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -103,7 +118,17 @@ class AttendIQViewModel @Inject constructor(
 
     private val _dataset = MutableStateFlow<TimetableDataset?>(null)
     private val _banner = MutableStateFlow<String?>(null)
+    private val _undo = MutableStateFlow<Triple<String, AttendanceStatus?, String>?>(null)
+    private val _filteredSlots = MutableStateFlow<List<TimetableSlotModel>>(emptyList())
     val banner: StateFlow<String?> = _banner.asStateFlow()
+
+    // Live ticker every 30s so attendance lock countdowns & unlock transitions update automatically!
+    private val clockFlow = flow {
+        while (true) {
+            emit(CampusClock.nowDateTime())
+            delay(30_000L)
+        }
+    }
 
     init {
         viewModelScope.launch {
@@ -151,31 +176,64 @@ class AttendIQViewModel @Inject constructor(
         coreFlow,
         secondaryFlow,
         metaFlow,
-        _banner
-    ) { core, sec, meta, bannerMsg ->
-        buildState(core, sec, meta, bannerMsg)
+        combine(_banner, _undo, clockFlow, _filteredSlots) { b, u, now, fs -> TickerBundle(b, u, now, fs) }
+    ) { core, sec, meta, tick ->
+        buildState(core, sec, meta, tick)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = AttendIQUiState()
     )
 
+    init {
+        viewModelScope.launch {
+            profileFlow.collect { profile ->
+                _filteredSlots.value = if (profile == null) emptyList() else repository.getFilteredSlotsForProfile(profile)
+            }
+        }
+    }
+
     private fun buildState(
         core: CoreBundle,
         sec: SecondaryBundle,
         meta: MetaBundle,
-        bannerMsg: String?
+        tick: TickerBundle
     ): AttendIQUiState {
+        val bannerMsg = tick.banner
         val profile = core.profile
-        val instances = core.instances
-        val today = CampusClock.today()
+        val now = tick.now
+        val today = now.toLocalDate()
+        val tomorrowIso = today.plusDays(1).format(CampusClock.DATE_FMT)
         val todayIso = today.format(CampusClock.DATE_FMT)
-        val now = CampusClock.nowDateTime()
         val nowTime = now.toLocalTime()
 
+        val holidayDates = sec.holidays
+            .filter { it.type == HolidayType.PUBLIC.name || it.type == HolidayType.ACADEMIC_BREAK.name }
+            .map { it.date }
+            .toSet()
+
+        // Re-evaluate live lifecycle on every clock tick so buttons unlock immediately when lecture ends
+        val instances = core.instances.map { item ->
+            item.copy(lifecycle = AttendanceCalculationEngine.resolveLifecycle(item, now, holidayDates))
+        }
+
         val todayClasses = instances
-            .filter { it.date == todayIso }
+            .filter { it.date == todayIso && (it.isExtraClass || it.date !in holidayDates) }
             .sortedBy { it.startTime }
+
+        val tomorrowClasses = instances
+            .filter { it.date == tomorrowIso && (it.isExtraClass || it.date !in holidayDates) }
+            .sortedBy { it.startTime }
+
+        val todayHolidayTitles = sec.holidays.filter { it.date == todayIso }.map { it.title }
+        val remainingTeachingDays = profile?.let {
+            CampusClock.remainingTeachingDays(today, it.sessionEndDate, holidayDates)
+        } ?: 0
+        val longWeekends = AttendanceCalculationEngine.detectLongWeekends(
+            sec.holidays.map { it.date to it.title },
+            today
+        )
+        val subjectColors = core.subjects.associate { it.code to it.colorHex }
 
         val nextLecture = instances
             .filter { it.status != AttendanceStatus.CANCELLED && it.status != AttendanceStatus.RESCHEDULED }
@@ -289,7 +347,15 @@ class AttendIQViewModel @Inject constructor(
             notificationPref = meta.notifPref,
             allInstances = instances,
             todayClasses = todayClasses,
+            tomorrowClasses = tomorrowClasses,
+            todayHolidayTitles = todayHolidayTitles,
+            remainingTeachingDays = remainingTeachingDays,
+            longWeekends = longWeekends,
+            filteredSlots = tick.filteredSlots,
+            subjectColors = subjectColors,
+            nowDateTime = now,
             nextLecture = nextLecture,
+            undoPayload = tick.undo,
             minutesToNextLecture = minutesToNext,
             pendingLectures = pending,
             overallSummary = overallSummary,
@@ -329,7 +395,21 @@ class AttendIQViewModel @Inject constructor(
         return windows
     }
 
-    fun clearBanner() { _banner.value = null }
+    fun clearBanner() { _banner.value = null; _undo.value = null }
+
+    fun undoLastAttendance() {
+        val payload = _undo.value ?: return
+        viewModelScope.launch {
+            repository.undoAttendance(payload.first, payload.second)
+            _undo.value = null
+            AttendIQWidgetProvider.refresh(context)
+            _banner.value = "Undid attendance change."
+        }
+    }
+
+    fun showMessage(msg: String) {
+        _banner.value = msg
+    }
 
     fun completeOnboarding(profile: StudentProfileModel) {
         viewModelScope.launch {
@@ -351,8 +431,17 @@ class AttendIQViewModel @Inject constructor(
 
     fun markAttendance(instanceId: String, status: AttendanceStatus, reason: String? = null) {
         viewModelScope.launch {
-            repository.markAttendance(instanceId, status, reason)
-            AttendIQWidgetProvider.refresh(context)
+            val res = repository.markAttendance(instanceId, status, reason)
+            res.onSuccess { prev ->
+                AttendIQWidgetProvider.refresh(context)
+                if (status != AttendanceStatus.NOT_CONFIRMED) {
+                    _undo.value = Triple(instanceId, prev, "Marked ${status.label}")
+                    _banner.value = "Marked ${status.label}"
+                }
+            }.onFailure { err ->
+                _undo.value = null
+                _banner.value = err.message ?: "Attendance is locked until the lecture ends."
+            }
         }
     }
 
@@ -381,9 +470,14 @@ class AttendIQViewModel @Inject constructor(
         faculty: String
     ) {
         viewModelScope.launch {
+            val conflict = AttendanceCalculationEngine.hasTimeConflict(uiState.value.allInstances, date, start, end)
             repository.addExtraLecture(subjectCode, type, date, start, end, room, faculty)
             scheduleNotifications()
-            _banner.value = "Added extra class for $subjectCode on $date."
+            _banner.value = if (conflict != null) {
+                "Added extra class (Warning: overlaps ${conflict.subjectCode} ${conflict.startTime}–${conflict.endTime})."
+            } else {
+                "Added extra class for $subjectCode on $date."
+            }
         }
     }
 
@@ -680,5 +774,12 @@ class AttendIQViewModel @Inject constructor(
         val notifPref: NotificationPreferenceEntity,
         val appPrefs: AppPreferences,
         val dataset: TimetableDataset?
+    )
+
+    private data class TickerBundle(
+        val banner: String?,
+        val undo: Triple<String, AttendanceStatus?, String>?,
+        val now: LocalDateTime,
+        val filteredSlots: List<TimetableSlotModel>
     )
 }

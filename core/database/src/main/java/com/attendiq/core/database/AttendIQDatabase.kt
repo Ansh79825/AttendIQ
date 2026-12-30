@@ -32,7 +32,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         AmbiguityFlagEntity::class,
         TodoItemEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class AttendIQDatabase : RoomDatabase() {
@@ -46,12 +46,32 @@ abstract class AttendIQDatabase : RoomDatabase() {
         const val DB_NAME = "attendiq.db"
 
         /**
-         * Example forward migration placeholder demonstrating zero-data-loss evolution.
-         * Add real SQL ALTER statements when bumping schema version.
+         * Safe v1 -> v2 migration:
+         * 1. Removes unique index on holidays.date so multiple DTU holidays on the same date
+         *    (e.g., 2027-08-15: Independence Day + Milad-un Nabi) coexist cleanly without data loss.
+         * 2. Updates uncustomized default session end date ('2027-05-15' -> '2027-04-22') while
+         *    preserving any explicitly customized user dates and all attendance records.
          */
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                // Schema v2 migration hook preserved for future releases
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS holidays_new (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        date TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        type TEXT NOT NULL,
+                        note TEXT NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("INSERT OR IGNORE INTO holidays_new (id, date, title, type, note) SELECT id, date, title, type, note FROM holidays")
+                db.execSQL("DROP TABLE holidays")
+                db.execSQL("ALTER TABLE holidays_new RENAME TO holidays")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_holidays_date ON holidays (date)")
+
+                db.execSQL("UPDATE academic_sessions SET endDate = '2027-04-22' WHERE endDate = '2027-05-15'")
+                db.execSQL("UPDATE academic_profiles SET sessionEndDate = '2027-04-22' WHERE sessionEndDate = '2027-05-15'")
             }
         }
     }

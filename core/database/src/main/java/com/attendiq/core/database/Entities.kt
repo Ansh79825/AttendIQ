@@ -302,7 +302,7 @@ data class ExaminationEntity(
     val syllabusNote: String = ""
 )
 
-@Entity(tableName = "holidays", indices = [Index("date", unique = true)])
+@Entity(tableName = "holidays", indices = [Index("date")])
 data class HolidayEntity(
     @PrimaryKey val id: String,
     val date: String,

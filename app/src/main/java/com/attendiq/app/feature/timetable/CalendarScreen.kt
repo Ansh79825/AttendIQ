@@ -27,10 +27,12 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Celebration
+import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,18 +72,26 @@ fun CalendarScreen(
     state: AttendIQUiState,
     onLectureClick: (LectureInstanceModel) -> Unit,
     onQuickMark: (LectureInstanceModel, AttendanceStatus) -> Unit,
-    onAddExtraClass: (subjectCode: String, type: LectureType, date: String, start: String, end: String, room: String, faculty: String) -> Unit
+    onAddExtraClass: (subjectCode: String, type: LectureType, date: String, start: String, end: String, room: String, faculty: String) -> Unit,
+    onMessage: (String) -> Unit
 ) {
     var mode by remember { mutableStateOf("DAILY") } // DAILY, WEEKLY, MONTHLY, AGENDA
     var selectedDate by remember { mutableStateOf(CampusClock.today()) }
     var visibleMonth by remember { mutableStateOf(YearMonth.from(selectedDate)) }
     var showExtraDialog by remember { mutableStateOf(false) }
+    var showExportPdfSheet by remember { mutableStateOf(false) }
 
     val selectedIso = selectedDate.format(CampusClock.DATE_FMT)
     val instancesByDate = remember(state.allInstances) { state.allInstances.groupBy { it.date } }
-    val holidaysByDate = remember(state.holidays) { state.holidays.associateBy { it.date } }
+    val holidaysByDate = remember(state.holidays) { state.holidays.groupBy { it.date } }
+    val holidayDates = remember(state.holidays) { state.holidays.map { it.date }.toSet() }
     val examsByDate = remember(state.exams) { state.exams.groupBy { it.examDate } }
     val dayClasses = instancesByDate[selectedIso].orEmpty().sortedBy { it.startTime }
+    val sessionHolidays = remember(state.holidays, state.profile) {
+        val p = state.profile
+        if (p == null) state.holidays
+        else state.holidays.filter { it.date >= p.sessionStartDate && it.date <= p.sessionEndDate }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
@@ -90,13 +100,23 @@ fun CalendarScreen(
     ) {
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column {
-                    Text("Academic Calendar", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-                    Text("Timezone: Asia/Kolkata • DTU Even Sem 2026-27", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Timetable & Calendar", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                    Text("${state.remainingTeachingDays} teaching days left • ${sessionHolidays.size} DTU holidays in term", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = { showExtraDialog = true }) {
                     Icon(Icons.Rounded.Add, contentDescription = "Add Extra Class", tint = MaterialTheme.colorScheme.primary)
                 }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            FilledTonalButton(
+                onClick = { showExportPdfSheet = true },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Export Personalized Timetable PDF", fontWeight = FontWeight.Bold)
             }
         }
 
@@ -130,15 +150,15 @@ fun CalendarScreen(
                         }
                     }
                 }
-                holidaysByDate[selectedIso]?.let { hol ->
+                holidaysByDate[selectedIso]?.let { hols ->
                     item {
                         Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
                             Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Rounded.Celebration, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
-                                    Text("Holiday: ${hol.title}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                    Text(hol.note, style = MaterialTheme.typography.bodySmall)
+                                    Text("Holiday: ${hols.joinToString(" & ") { it.title }}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    Text(hols.first().note, style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                         }
@@ -156,6 +176,8 @@ fun CalendarScreen(
                     items(dayClasses, key = { it.id }) { lec ->
                         LectureRowCard(
                             lecture = lec,
+                            now = state.nowDateTime,
+                            holidayDates = holidayDates,
                             onClick = { onLectureClick(lec) },
                             onQuickAttended = { onQuickMark(lec, AttendanceStatus.ATTENDED) },
                             onQuickBunked = { onQuickMark(lec, AttendanceStatus.BUNKED) }
@@ -196,7 +218,7 @@ fun CalendarScreen(
                             Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(day.format(CampusClock.DISPLAY_DATE_FMT), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                    Text(hol?.title ?: "${list.size} classes", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    Text(hol?.joinToString(" & ") { it.title } ?: "${list.size} classes", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 }
                                 if (list.isEmpty()) {
                                     Text(if (hol != null) "Holiday" else "Free day", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -304,16 +326,29 @@ fun CalendarScreen(
                 item {
                     SectionHeader(
                         "Classes on ${selectedDate.format(CampusClock.DISPLAY_DATE_FMT)}",
-                        subtitle = holidaysByDate[selectedIso]?.title ?: examsByDate[selectedIso]?.joinToString { it.title }
+                        subtitle = holidaysByDate[selectedIso]?.joinToString(" & ") { it.title } ?: examsByDate[selectedIso]?.joinToString { it.title }
                     )
                 }
                 items(dayClasses, key = { "m_${it.id}" }) { lec ->
                     LectureRowCard(
                         lecture = lec,
+                        now = state.nowDateTime,
+                        holidayDates = holidayDates,
                         onClick = { onLectureClick(lec) },
                         onQuickAttended = { onQuickMark(lec, AttendanceStatus.ATTENDED) },
                         onQuickBunked = { onQuickMark(lec, AttendanceStatus.BUNKED) }
                     )
+                }
+                if (state.longWeekends.isNotEmpty()) {
+                    item { SectionHeader("Upcoming Long Weekends") }
+                    items(state.longWeekends.take(4), key = { "lw_${it.startDate}" }) { lw ->
+                        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f), modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text("${lw.title} (${lw.totalDays}-day weekend)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("${CampusClock.formatShortDate(lw.startDate)} – ${CampusClock.formatShortDate(lw.endDate)}", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
                 }
             }
 
@@ -327,6 +362,8 @@ fun CalendarScreen(
                         Text(CampusClock.formatDisplayDate(lec.date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, bottom = 3.dp))
                         LectureRowCard(
                             lecture = lec,
+                            now = state.nowDateTime,
+                            holidayDates = holidayDates,
                             onClick = { onLectureClick(lec) },
                             onQuickAttended = { onQuickMark(lec, AttendanceStatus.ATTENDED) },
                             onQuickBunked = { onQuickMark(lec, AttendanceStatus.BUNKED) }
@@ -373,6 +410,17 @@ fun CalendarScreen(
                 }) { Text("Add Class") }
             },
             dismissButton = { TextButton(onClick = { showExtraDialog = false }) { Text("Cancel") } }
+        )
+    }
+
+    if (showExportPdfSheet && state.profile != null) {
+        TimetableExportSheet(
+            profile = state.profile,
+            slots = state.filteredSlots,
+            subjectColors = state.subjectColors,
+            holidaysInSession = sessionHolidays,
+            onMessage = onMessage,
+            onDismiss = { showExportPdfSheet = false }
         )
     }
 }

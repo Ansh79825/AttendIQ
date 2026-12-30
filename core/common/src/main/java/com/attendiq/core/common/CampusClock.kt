@@ -47,5 +47,29 @@ object CampusClock {
         return Duration.between(now, target).toMinutes()
     }
 
+    fun endDateTime(dateIso: String, endHhMm: String): LocalDateTime =
+        LocalDateTime.of(parseDate(dateIso), parseTime(endHhMm))
+
+    fun startDateTime(dateIso: String, startHhMm: String): LocalDateTime =
+        LocalDateTime.of(parseDate(dateIso), parseTime(startHhMm))
+
+    fun remainingTeachingDays(
+        fromDate: LocalDate,
+        endDateIso: String,
+        holidayDates: Set<String>
+    ): Int {
+        val end = runCatching { parseDate(endDateIso) }.getOrNull() ?: return 0
+        if (end.isBefore(fromDate)) return 0
+        var count = 0
+        var cur = fromDate
+        while (!cur.isAfter(end)) {
+            val isWeekday = cur.dayOfWeek.value in 1..5
+            val iso = cur.format(DATE_FMT)
+            if (isWeekday && iso !in holidayDates) count++
+            cur = cur.plusDays(1)
+        }
+        return count
+    }
+
     fun dayName(isoDay: Int): String = DayOfWeek.of(isoDay).name.lowercase().replaceFirstChar { it.uppercase() }
 }

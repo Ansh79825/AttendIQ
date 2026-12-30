@@ -9,14 +9,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Analytics
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
@@ -25,8 +26,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,8 +61,8 @@ import dagger.hilt.android.AndroidEntryPoint
 
 private enum class TopTab(val route: String, val label: String, val icon: ImageVector) {
     HOME("home", "Home", Icons.Rounded.Home),
-    CALENDAR("calendar", "Calendar", Icons.Rounded.CalendarMonth),
-    SUBJECTS("subjects", "Subjects", Icons.Rounded.MenuBook),
+    CALENDAR("calendar", "Timetable", Icons.Rounded.CalendarMonth),
+    SUBJECTS("subjects", "Subjects", Icons.AutoMirrored.Rounded.MenuBook),
     ANALYTICS("analytics", "Analytics", Icons.Rounded.Analytics),
     PROFILE("profile", "Profile", Icons.Rounded.Person)
 }
@@ -123,9 +126,22 @@ private fun AttendIQRoot(
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(state.statusBanner) {
         state.statusBanner?.let { msg ->
-            snackbarHostState.showSnackbar(msg)
-            viewModel.clearBanner()
+            val hasUndo = state.undoPayload != null
+            val res = snackbarHostState.showSnackbar(
+                message = msg,
+                actionLabel = if (hasUndo) "Undo" else null,
+                duration = if (hasUndo) SnackbarDuration.Long else SnackbarDuration.Short
+            )
+            if (res == SnackbarResult.ActionPerformed && hasUndo) {
+                viewModel.undoLastAttendance()
+            } else {
+                viewModel.clearBanner()
+            }
         }
+    }
+
+    val holidayDates = remember(state.holidays) {
+        state.holidays.map { it.date }.toSet()
     }
 
     var activeLectureSheet by remember { mutableStateOf<LectureInstanceModel?>(null) }
@@ -172,7 +188,7 @@ private fun AttendIQRoot(
         NavHost(
             navController = navController,
             startDestination = TopTab.HOME.route,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
         ) {
             composable(TopTab.HOME.route) {
                 DashboardScreen(
@@ -193,7 +209,8 @@ private fun AttendIQRoot(
                     state = state,
                     onLectureClick = { activeLectureSheet = it },
                     onQuickMark = { lec, status -> viewModel.markAttendance(lec.id, status) },
-                    onAddExtraClass = { c, t, d, s, e, r, f -> viewModel.addExtraLecture(c, t, d, s, e, r, f) }
+                    onAddExtraClass = { c, t, d, s, e, r, f -> viewModel.addExtraLecture(c, t, d, s, e, r, f) },
+                    onMessage = { viewModel.showMessage(it) }
                 )
             }
             composable(TopTab.SUBJECTS.route) {
@@ -265,6 +282,8 @@ private fun AttendIQRoot(
     activeLectureSheet?.let { lec ->
         AttendanceActionSheet(
             instance = lec,
+            now = state.nowDateTime,
+            holidayDates = holidayDates,
             onDismiss = { activeLectureSheet = null },
             onMark = { status, reason -> viewModel.markAttendance(lec.id, status, reason) },
             onSaveFeedbackNote = { title, content, rating, doubts, topics, hw ->

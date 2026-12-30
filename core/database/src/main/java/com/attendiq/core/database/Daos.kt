@@ -140,6 +140,18 @@ interface LectureDao {
     @Query("DELETE FROM lecture_instances WHERE date >= :fromDate AND isExtraClass = 0 AND id NOT IN (SELECT lectureInstanceId FROM attendance_records)")
     suspend fun deleteFutureUnmarkedInstances(fromDate: String)
 
+    @Query("DELETE FROM lecture_instances WHERE date > :endDate AND isExtraClass = 0 AND id NOT IN (SELECT lectureInstanceId FROM attendance_records)")
+    suspend fun deleteUnmarkedAfterEndDate(endDate: String)
+
+    @Query("DELETE FROM lecture_instances WHERE date IN (:holidayDates) AND isExtraClass = 0 AND id NOT IN (SELECT lectureInstanceId FROM attendance_records)")
+    suspend fun deleteUnmarkedOnDates(holidayDates: List<String>)
+
+    @Query("DELETE FROM lecture_instances WHERE isExtraClass = 0 AND id NOT IN (SELECT lectureInstanceId FROM attendance_records)")
+    suspend fun deleteAllUnmarkedRegularInstances()
+
+    @Query("DELETE FROM attendance_records WHERE lectureInstanceId = :instanceId")
+    suspend fun deleteAttendanceForInstance(instanceId: String)
+
     @Query("SELECT * FROM lecture_instances WHERE sectionKey = :sectionKey AND date >= :fromDate ORDER BY date ASC, startTime ASC")
     suspend fun getUpcomingInstances(sectionKey: String, fromDate: String): List<LectureInstanceEntity>
 

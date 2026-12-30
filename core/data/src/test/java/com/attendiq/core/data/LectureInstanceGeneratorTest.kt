@@ -77,4 +77,27 @@ class LectureInstanceGeneratorTest {
         // Two weeks (14 days) minus 1 skipped Monday = 5 lectures (1 Mon + 2 Wed + 2 Fri)
         assertEquals(5, generated.size)
     }
+
+    @Test
+    fun emptyElectivesExcludesAllElectivesAndStopsAtTeachingEndDate() {
+        val profile = StudentProfileModel(
+            fullName = "SkipAll", branchCode = "IT", academicYear = "3rd Year",
+            semesterNumber = 6, sectionName = "A", labBatch = "G1",
+            selectedElectives = emptyList(),
+            sessionStartDate = "2027-01-01", sessionEndDate = "2027-04-22"
+        )
+        val filtered = LectureInstanceGenerator.filterSlotsForProfile(slots, profile)
+        // Only CORE_MON and LAB_G1 survive (no electives, no G2!)
+        assertEquals(2, filtered.size)
+        assertTrue(filtered.all { it.electiveGroup == null })
+
+        val generated = LectureInstanceGenerator.generate(
+            slots = slots,
+            profile = profile,
+            subjectColors = emptyMap(),
+            holidays = listOf("2027-01-26" to HolidayType.PUBLIC, "2027-03-23" to HolidayType.PUBLIC)
+        )
+        assertTrue(generated.all { it.date <= "2027-04-22" })
+        assertTrue(generated.none { it.electiveGroup != null })
+    }
 }

@@ -32,8 +32,24 @@ enum class LectureLifecycle {
     AWAITING_CONFIRMATION,
     RECORDED,
     CANCELLED,
-    RESCHEDULED
+    RESCHEDULED,
+    HOLIDAY
 }
+
+@Serializable
+data class AttendanceLockInfo(
+    val isAttendanceLocked: Boolean,
+    val minutesUntilUnlock: Long,
+    val lockMessage: String
+)
+
+@Serializable
+data class LongWeekendInfo(
+    val title: String,
+    val startDate: String,
+    val endDate: String,
+    val totalDays: Int
+)
 
 @Serializable
 enum class AttendancePolicyMode(val label: String) {
@@ -215,7 +231,7 @@ data class StudentProfileModel(
     val selectedElectives: List<String>, // list of subject keys e.g. "E1 A:IT308" or subject codes
     val sessionName: String = "Even Semester 2026-27",
     val sessionStartDate: String = "2027-01-01",
-    val sessionEndDate: String = "2027-05-15",
+    val sessionEndDate: String = "2027-04-22",
     val targetPercentage: Double = 75.0,
     val policyMode: AttendancePolicyMode = AttendancePolicyMode.COMBINED,
     val cloudSyncEnabled: Boolean = false,
