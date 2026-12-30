@@ -52,6 +52,9 @@ import com.attendiq.app.feature.dashboard.DashboardScreen
 import com.attendiq.app.feature.notes.NotesScreen
 import com.attendiq.app.feature.onboarding.OnboardingScreen
 import com.attendiq.app.feature.profile.ProfileScreen
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import com.attendiq.app.feature.splash.WelcomeSplashScreen
 import com.attendiq.app.feature.subjects.SubjectDetailScreen
 import com.attendiq.app.feature.subjects.SubjectsScreen
 import com.attendiq.app.feature.timetable.CalendarScreen
@@ -88,6 +91,30 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun AttendIQRoot(
+    state: AttendIQUiState,
+    viewModel: AttendIQViewModel
+) {
+    var showSplash by remember { mutableStateOf(true) }
+
+    Crossfade(
+        targetState = showSplash,
+        animationSpec = tween(durationMillis = 480),
+        label = "splashTransition"
+    ) { splashVisible ->
+        if (splashVisible) {
+            WelcomeSplashScreen(
+                darkThemeMode = state.preferences.darkMode,
+                onFinished = { showSplash = false }
+            )
+            return@Crossfade
+        }
+
+        AttendIQMainContent(state = state, viewModel = viewModel)
+    }
+}
+
+@Composable
+private fun AttendIQMainContent(
     state: AttendIQUiState,
     viewModel: AttendIQViewModel
 ) {
