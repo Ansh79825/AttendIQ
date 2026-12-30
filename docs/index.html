@@ -147,14 +147,14 @@
         Hilt, WorkManager & AlarmManager — preloaded with official DTU timetables and cross-PDF discrepancy flags.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/Ansh79825/AttendIQ/releases/download/v2.1.0/AttendIQ-v2.1.0-debug.apk">
-          ⬇ Download Android APK (v2.1.0 • ~21 MB)
+        <a class="btn btn-primary" href="https://github.com/Ansh79825/AttendIQ/releases/download/v3.0.0/AttendIQ-v3.0.0-debug.apk">
+          ⬇ Download Android APK (v3.0.0 • ~21.3 MB)
         </a>
         <a class="btn btn-ghost" href="https://github.com/Ansh79825/AttendIQ">
           View Source on GitHub →
         </a>
       </div>
-      <div class="note-small">v2.1.0 • Animated DTU Welcome Splash ("DTU me aapka swagat hai 🙏") • 14/14 JUnit tests • Time-locked attendance • 18 DTU 2027 holidays</div>
+      <div class="note-small">v3.0.0 • Premium Material 3 Redesign • Animated DTU Welcome Splash • 14/14 JUnit tests • Offline A4 Timetable PDF</div>
     </div>
   </header>
 
@@ -164,7 +164,6 @@
         <button class="tab active" onclick="showTab('home', this)">🏠 Dashboard Preview</button>
         <button class="tab" onclick="showTab('sim', this)">🔮 What-If Simulator</button>
         <button class="tab" onclick="showTab('tt', this)">📅 Sem VI IT A Timetable</button>
-        <button class="tab" onclick="showTab('audit', this)">⚠️ Timetable Audit (6)</button>
       </div>
       <button class="tab" onclick="toggleTheme()">🌙 Dark / Light</button>
     </div>
@@ -247,17 +246,6 @@
       </div>
     </section>
 
-    <!-- AUDIT TAB -->
-    <section id="tab-audit" class="card hidden">
-      <h2>Timetable Audit — 6 Real Cross-PDF Discrepancies</h2>
-      <p class="muted">AttendIQ never fabricates missing data. All conflicts discovered across the 4 official DTU PDFs are flagged transparently:</p>
-      <div class="amb"><b>AMB-01 (HIGH) — IT302n Lab G2 Faculty Mismatch</b><br><span class="muted">Sem-wise PDF p.8 lists <b>Bhawna (PHD-BW)</b>, while Lab-wise PR LAB PDF p.5 lists <b>Dr. Anamika Chauhan + Renu (AC + PHD-RN)</b>.</span></div>
-      <div class="amb"><b>AMB-02 (INFO) — IT302n Lab G1 Co-Instructor</b><br><span class="muted">Sem-wise PDF lists Prof. Kapil Sharma; Lab-wise DSA LAB PDF adds co-instructor <b>Seema (PHD-SEM)</b>.</span></div>
-      <div class="amb"><b>AMB-03 (WARNING) — MG302 External Course / TBA</b><br><span class="muted">Classroom-wise PDF labels MG302 as "External course — TBA"; Sem-wise PDF names it "Fundamentals of Management".</span></div>
-      <div class="amb"><b>AMB-04 (WARNING) — IT304 Wed & MG302 Thu Span Mismatch</b><br><span class="muted">Sem-wise PDF visually merges 12:00–14:00, while Classroom-wise PDFs (AB3-216 & AB3-008) book only 12:00–13:00.</span></div>
-      <div class="amb"><b>AMB-05 (INFO) — Duplicate Title "Cyber Forensics"</b><br><span class="muted">Core <b>IT304</b> and Elective E5 <b>IT304N</b> share the same title; kept strictly separated by subject code.</span></div>
-      <div class="amb"><b>AMB-06 (WARNING) — Session End Date & Holidays Missing</b><br><span class="muted">PDFs give w.e.f. 01.01.2027 (V1) without end-semester date or holiday circular; editable in app settings.</span></div>
-    </section>
   </main>
 
   <footer class="footer">
@@ -364,8 +352,8 @@ const coreTT = [
   { d: 'Thu', t: '11:00–12:00', s: 'IT304 Cyber Forensics', ty: 'Lecture', r: 'AB3-216', f: 'Prof. Kapil Sharma', b: null },
   { d: 'Thu', t: '12:00–13:00', s: 'MG302 Fundamentals of Mgmt*', ty: 'Lecture', r: 'AB3-008', f: 'TBA', b: null },
   { d: 'Thu', t: '14:00–15:00', s: 'IT302n Data Engg. & Analytics', ty: 'Lecture', r: 'AB3-007', f: 'Prof. Seba Susan', b: null },
-  { d: 'Fri', t: '12:00–14:00', s: 'IT302n Lab*', ty: 'Practical', r: 'DSA LAB (AB3-B05)', f: 'Prof. Kapil Sharma + Seema', b: 'G1' },
-  { d: 'Fri', t: '12:00–14:00', s: 'IT302n Lab* (AMB-01)', ty: 'Practical', r: 'PR LAB (AB3-B07)', f: 'Bhawna / Dr. Anamika + Renu', b: 'G2' },
+  { d: 'Fri', t: '12:00–14:00', s: 'IT302n Lab', ty: 'Practical', r: 'DSA LAB (AB3-B05)', f: 'Prof. Kapil Sharma + Seema', b: 'G1' },
+  { d: 'Fri', t: '12:00–14:00', s: 'IT302n Lab', ty: 'Practical', r: 'PR LAB (AB3-B07)', f: 'To be announced', b: 'G2' },
   { d: 'Fri', t: '12:00–14:00', s: 'IT302n Lab', ty: 'Practical', r: 'NIOT LAB (AB3-B15)', f: 'Prof. Seba Susan', b: 'G3' }
 ];
 

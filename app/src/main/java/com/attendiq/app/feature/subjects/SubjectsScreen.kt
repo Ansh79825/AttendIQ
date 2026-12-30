@@ -135,8 +135,8 @@ private fun SubjectCard(row: SubjectAnalyticsRow, onClick: () -> Unit) {
                     Text(row.subject.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
                 Text(
-                    if (row.summary.totalConducted == 0) "--" else String.format("%.1f%%", pct),
-                    style = MaterialTheme.typography.titleLarge,
+                    if (row.summary.totalConducted == 0) "Not started" else String.format("%.1f%%", pct),
+                    style = if (row.summary.totalConducted == 0) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold,
                     color = barColor
                 )
@@ -204,7 +204,8 @@ fun SubjectDetailScreen(
                             targetPercentage = row.summary.targetPercentage,
                             health = row.summary.health,
                             size = 112.dp,
-                            centerLabel = "Goal ${row.summary.targetPercentage.toInt()}%"
+                            centerLabel = "Goal ${row.summary.targetPercentage.toInt()}%",
+                            hasData = row.summary.totalConducted > 0
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

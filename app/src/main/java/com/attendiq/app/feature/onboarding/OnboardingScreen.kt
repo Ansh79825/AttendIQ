@@ -344,14 +344,8 @@ fun OnboardingScreen(
                                         )
                                     }
                                 }
-                                if (dataset.ambiguities.isNotEmpty()) {
-                                    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = AttendIQColors.WarningAmberContainer)) {
-                                        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
-                                            Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = AttendIQColors.WarningAmber, modifier = Modifier.size(18.dp))
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text("${dataset.ambiguities.size} cross-PDF checks flagged in Profile → Timetable Audit (e.g., IT302n Lab G2 faculty).", style = MaterialTheme.typography.bodySmall, color = Color(0xFF78350F))
-                                        }
-                                    }
+                                if (selectedElectives.isEmpty()) {
+                                    Text("No electives selected — only mandatory core subjects will appear in your schedule.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }

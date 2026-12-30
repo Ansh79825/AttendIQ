@@ -386,7 +386,7 @@ object TimetablePdfGenerator {
 
         // Footer disclaimer
         c.drawText(
-            "Generated offline by AttendIQ (Student Project) • Source: DTU Even Sem 2026-27 V1 & Holiday Order F.1/2-683/Estt./2017/DTU/157 • Not an official DTU/HOD endorsement.",
+            "Generated offline by AttendIQ  •  Delhi Technological University  •  Even Semester 2026-27  •  Student-made companion",
             PAGE_W / 2f, PAGE_H - 9f,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.parseColor("#64748B")

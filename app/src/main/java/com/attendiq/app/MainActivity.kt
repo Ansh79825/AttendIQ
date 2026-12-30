@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -178,7 +179,10 @@ private fun AttendIQMainContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 4.dp
+                ) {
                     TopTab.entries.forEach { tab ->
                         NavigationBarItem(
                             selected = currentRoute == tab.route,
@@ -190,7 +194,7 @@ private fun AttendIQMainContent(
                                 }
                             },
                             icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) }
+                            label = { Text(tab.label, maxLines = 1, softWrap = false) }
                         )
                     }
                 }
@@ -288,7 +292,6 @@ private fun AttendIQMainContent(
                     onSetThemeMode = { viewModel.setThemeMode(it) },
                     onSetDynamicColor = { viewModel.setDynamicColor(it) },
                     onSetPolicyMode = { viewModel.setPolicyMode(it) },
-                    onResolveAmbiguity = { id, res, note -> viewModel.resolveAmbiguity(id, res, note) },
                     onAddAssignment = { c, t, d, due, p -> viewModel.addAssignment(c, t, d, due, p) },
                     onToggleAssignmentDone = { id, st -> viewModel.updateAssignmentStatus(id, st) },
                     onAddExam = { c, t, ty, d, s, r, n -> viewModel.addExam(c, t, ty, d, s, r, n) },

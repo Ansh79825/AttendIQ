@@ -2,10 +2,6 @@ package com.attendiq.app.feature.profile
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -20,25 +16,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Backup
-import androidx.compose.material.icons.rounded.CalendarToday
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Celebration
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -49,13 +49,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,14 +71,18 @@ import androidx.compose.ui.unit.dp
 import com.attendiq.app.AttendIQUiState
 import com.attendiq.app.R
 import com.attendiq.core.common.CampusClock
-import java.time.Instant
-import java.time.ZoneOffset
 import com.attendiq.core.database.NotificationPreferenceEntity
 import com.attendiq.core.designsystem.AttendIQColors
-import com.attendiq.core.designsystem.SectionHeader
+import com.attendiq.core.designsystem.CleanCard
+import com.attendiq.core.designsystem.SemesterProgressStrip
+import com.attendiq.core.designsystem.SettingsGroupCard
+import com.attendiq.core.designsystem.SettingsRow
 import com.attendiq.core.model.AttendancePolicyMode
 import com.attendiq.core.model.HolidayType
 import com.attendiq.core.model.StudentProfileModel
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -88,7 +93,6 @@ fun ProfileScreen(
     onSetThemeMode: (String) -> Unit,
     onSetDynamicColor: (Boolean) -> Unit,
     onSetPolicyMode: (AttendancePolicyMode) -> Unit,
-    onResolveAmbiguity: (String, Boolean, String) -> Unit,
     onAddAssignment: (code: String, title: String, desc: String, due: String, priority: String) -> Unit,
     onToggleAssignmentDone: (String, String) -> Unit,
     onAddExam: (code: String, title: String, type: String, date: String, start: String, room: String, note: String) -> Unit,
@@ -103,252 +107,203 @@ fun ProfileScreen(
     onDeleteAllData: () -> Unit
 ) {
     val profile = state.profile
+    val today = state.nowDateTime.toLocalDate()
+    val semesterProgress = remember(profile, today) {
+        if (profile == null) 0f else runCatching {
+            val s = CampusClock.parseDate(profile.sessionStartDate)
+            val e = CampusClock.parseDate(profile.sessionEndDate)
+            val total = ChronoUnit.DAYS.between(s, e).coerceAtLeast(1)
+            val elapsed = ChronoUnit.DAYS.between(s, today).coerceIn(0, total)
+            elapsed.toFloat() / total.toFloat()
+        }.getOrDefault(0f)
+    }
+
     var showEditProfile by remember { mutableStateOf(false) }
     var showEditElectives by remember { mutableStateOf(false) }
+    var showTargetDialog by remember { mutableStateOf(false) }
+    var showNotifDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
+    var showPlannerDialog by remember { mutableStateOf(false) }
     var showRestoreDialog by remember { mutableStateOf(false) }
+    var showAboutDialog by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showAssignmentDialog by remember { mutableStateOf(false) }
     var showExamDialog by remember { mutableStateOf(false) }
     var showHolidayDialog by remember { mutableStateOf(false) }
-    var newTodo by remember { mutableStateOf("") }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 100.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 104.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         item {
-            Text("Profile & Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+            Text("Profile", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
         }
 
-        // Student Profile Card with portrait branding
+        // Clean Hero Profile Card
         item {
-            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CleanCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Image(
                             painter = painterResource(R.drawable.attendiq_logo),
-                            contentDescription = "AttendIQ Logo",
-                            modifier = Modifier.size(54.dp).clip(CircleShape)
+                            contentDescription = "Profile Picture",
+                            modifier = Modifier.size(64.dp).clip(CircleShape)
                         )
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(profile?.fullName ?: "Student", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                            if (!profile?.rollNumber.isNullOrBlank()) Text("Roll: ${profile?.rollNumber}", style = MaterialTheme.typography.bodySmall)
-                            Text("${profile?.branchCode ?: "IT"} • Sem ${profile?.semesterNumber ?: 6} • Section ${profile?.sectionName ?: "A"} • Batch ${profile?.labBatch ?: "G1"}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                    Text("Teaching Period: ${profile?.sessionStartDate} → ${profile?.sessionEndDate} • Target ${profile?.targetPercentage?.toInt() ?: 75}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Electives Enrolled: ${profile?.selectedElectives?.size ?: 0}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { showEditProfile = true }) { Text("Edit Profile / Dates") }
-                        OutlinedButton(onClick = { showEditElectives = true }) { Text("Edit Electives") }
-                        OutlinedButton(onClick = onCloudSync) {
-                            Icon(Icons.Rounded.CloudOff, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Sync")
-                        }
-                    }
-                }
-            }
-        }
-
-        // Timetable Audit / Ambiguity Flags (Real DTU PDF discrepancies!)
-        item {
-            SectionHeader(
-                "Timetable Audit (${state.ambiguities.count { !it.isResolved }} open)",
-                subtitle = "Cross-PDF discrepancies flagged from official DTU V1 files"
-            )
-        }
-        items(state.ambiguities, key = { it.id }) { flag ->
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (flag.isResolved) MaterialTheme.colorScheme.surface
-                    else AttendIQColors.WarningAmberContainer.copy(alpha = 0.85f)
-                )
-            ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            if (flag.isResolved) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
-                            contentDescription = null,
-                            tint = if (flag.isResolved) AttendIQColors.SafeGreen else AttendIQColors.WarningAmber,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(flag.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), color = Color(0xFF1E293B))
-                    }
-                    Text(flag.description, style = MaterialTheme.typography.bodySmall, color = Color(0xFF334155))
-                    Text("A: ${flag.sourceA}\nB: ${flag.sourceB}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF475569))
-                    TextButton(onClick = { onResolveAmbiguity(flag.id, !flag.isResolved, "Verified by student") }) {
-                        Text(if (flag.isResolved) "Reopen Flag" else "Mark Confirmed with Dept.")
-                    }
-                }
-            }
-        }
-
-        // Academic Planner Quick Hub (Assignments, Exams, Todos, Holidays)
-        item {
-            SectionHeader("Academic Planner", subtitle = "Manage deadlines, exams, holidays & to-dos")
-            Spacer(modifier = Modifier.height(6.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { showAssignmentDialog = true }) { Text("+ Assignment (${state.assignments.size})") }
-                OutlinedButton(onClick = { showExamDialog = true }) { Text("+ Exam (${state.exams.size})") }
-                OutlinedButton(onClick = { showHolidayDialog = true }) { Text("+ Holiday (${state.holidays.size})") }
-            }
-        }
-
-        // Academic To-Do List
-        item {
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Quick Academic To-Do", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(value = newTodo, onValueChange = { newTodo = it }, placeholder = { Text("e.g., Print IT302n lab manual") }, modifier = Modifier.weight(1f), singleLine = true)
-                        IconButton(onClick = {
-                            onAddTodo(newTodo)
-                            newTodo = ""
-                        }) { Icon(Icons.Rounded.Add, contentDescription = "Add Todo") }
-                    }
-                    state.todos.forEach { t ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = t.isDone, onCheckedChange = { onToggleTodo(t.id, it) })
-                            Text(t.title, style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
-            }
-        }
-
-        // Attendance Policy & Notification Settings
-        item {
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.NotificationsActive, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Notifications & Policy", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    }
-                    val np = state.notificationPref
-                    SettingSwitch("Pre-lecture reminders (${np.preLectureMinutesBefore} min before)", np.preLectureEnabled) {
-                        onUpdateNotificationPrefs(np.copy(preLectureEnabled = it))
-                    }
-                    SettingSwitch("Post-lecture confirmation prompts", np.postLectureEnabled) {
-                        onUpdateNotificationPrefs(np.copy(postLectureEnabled = it))
-                    }
-                    SettingSwitch("Morning academic schedule summary", np.morningSummaryEnabled) {
-                        onUpdateNotificationPrefs(np.copy(morningSummaryEnabled = it))
-                    }
-                    SettingSwitch("Low attendance warnings", np.lowAttendanceWarningEnabled) {
-                        onUpdateNotificationPrefs(np.copy(lowAttendanceWarningEnabled = it))
-                    }
-                    Text("Attendance Calculation Policy", style = MaterialTheme.typography.labelLarge)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AttendancePolicyMode.entries.forEach { mode ->
-                            FilterChip(
-                                selected = profile?.policyMode == mode,
-                                onClick = { onSetPolicyMode(mode) },
-                                label = { Text(if (mode == AttendancePolicyMode.COMBINED) "Combined" else "Separate T/P") }
+                            if (!profile?.rollNumber.isNullOrBlank()) {
+                                Text(profile!!.rollNumber, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text(
+                                "${profile?.branchCode ?: "IT"} • Sem ${profile?.semesterNumber ?: 6} • Sec ${profile?.sectionName ?: "A"} • ${profile?.labBatch ?: "G1"}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
-                }
-            }
-        }
-
-        // Theme & Appearance
-        item {
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Appearance", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("SYSTEM", "LIGHT", "DARK").forEach { mode ->
-                            FilterChip(
-                                selected = state.preferences.darkMode == mode,
-                                onClick = { onSetThemeMode(mode) },
-                                label = { Text(mode.lowercase().replaceFirstChar { it.uppercase() }) }
-                            )
-                        }
-                    }
-                    SettingSwitch("Material You Dynamic Color (Android 12+)", state.preferences.dynamicColor) {
-                        onSetDynamicColor(it)
-                    }
-                }
-            }
-        }
-
-        // Export, Backup & Privacy
-        item {
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Export, Backup & Privacy", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = onExportCsv) {
-                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Export CSV")
-                        }
-                        OutlinedButton(onClick = onExportIcs) {
-                            Icon(Icons.Rounded.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Export .ICS")
-                        }
-                        OutlinedButton(onClick = onBackupJson) {
-                            Icon(Icons.Rounded.Backup, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Backup JSON")
-                        }
-                        OutlinedButton(onClick = { showRestoreDialog = true }) {
-                            Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Restore JSON")
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        "Disclaimer: AttendIQ is a personal, self-reported attendance companion and is not connected to official DTU ERP attendance servers.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    SemesterProgressStrip(
+                        label = "${profile?.sessionStartDate ?: "2027-01-01"} → ${profile?.sessionEndDate ?: "2027-04-22"}",
+                        daysLeftText = "${state.remainingTeachingDays} days left",
+                        progress = semesterProgress
                     )
-                    TextButton(
-                        onClick = { showDeleteConfirm = true },
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                    ) {
-                        Icon(Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Delete All Local Data & Reset")
-                    }
                 }
+            }
+        }
+
+        // Academic Settings Group
+        item {
+            SettingsGroupCard("Academic") {
+                SettingsRow(
+                    icon = Icons.Rounded.Edit,
+                    title = "Edit Profile",
+                    subtitle = "Name, roll number, batch & teaching dates",
+                    onClick = { showEditProfile = true }
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.MenuBook,
+                    title = "Edit Electives",
+                    subtitle = "${profile?.selectedElectives?.size ?: 0} elective(s) selected",
+                    iconTint = AttendIQColors.TealAccent,
+                    onClick = { showEditElectives = true }
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.TrackChanges,
+                    title = "Attendance Target",
+                    subtitle = "Default ${profile?.targetPercentage?.toInt() ?: 75}% • ${if (profile?.policyMode == AttendancePolicyMode.COMBINED) "Combined" else "Separate T/P"}",
+                    iconTint = Color(0xFF6366F1),
+                    onClick = { showTargetDialog = true }
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.Checklist,
+                    title = "Academic Planner",
+                    subtitle = "${state.assignments.size} assignments • ${state.exams.size} exams • ${state.todos.count { !it.isDone }} to-dos",
+                    iconTint = AttendIQColors.AmberAccent,
+                    showDivider = false,
+                    onClick = { showPlannerDialog = true }
+                )
+            }
+        }
+
+        // Preferences Group
+        item {
+            SettingsGroupCard("Preferences") {
+                SettingsRow(
+                    icon = Icons.Rounded.NotificationsActive,
+                    title = "Notification Settings",
+                    subtitle = if (state.notificationPref.preLectureEnabled) "${state.notificationPref.preLectureMinutesBefore} min before class" else "Paused",
+                    onClick = { showNotifDialog = true }
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.Palette,
+                    title = "Appearance & Theme",
+                    subtitle = "${state.preferences.darkMode.lowercase().replaceFirstChar { it.uppercase() }} mode${if (state.preferences.dynamicColor) " • Dynamic color" else ""}",
+                    iconTint = Color(0xFF8B5CF6),
+                    showDivider = false,
+                    onClick = { showThemeDialog = true }
+                )
+            }
+        }
+
+        // Data Backup & Sync Group
+        item {
+            SettingsGroupCard("Data Backup & Sync") {
+                SettingsRow(
+                    icon = Icons.Rounded.CloudSync,
+                    title = "Cloud Sync Status",
+                    subtitle = "Offline-first private storage",
+                    iconTint = AttendIQColors.TealAccent,
+                    onClick = onCloudSync
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.Download,
+                    title = "Export Attendance CSV",
+                    subtitle = "Spreadsheet-ready summary",
+                    onClick = onExportCsv
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.CalendarMonth,
+                    title = "Export Calendar (.ICS)",
+                    subtitle = "Import into Google or system calendar",
+                    onClick = onExportIcs
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.Backup,
+                    title = "Create Local Backup (JSON)",
+                    onClick = onBackupJson
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.Restore,
+                    title = "Restore from Backup",
+                    showDivider = false,
+                    onClick = { showRestoreDialog = true }
+                )
+            }
+        }
+
+        // About Group
+        item {
+            SettingsGroupCard("About Application") {
+                SettingsRow(
+                    icon = Icons.Rounded.Info,
+                    title = "AttendIQ",
+                    subtitle = "Version 3.0.0 • DTU Even Sem 2026-27",
+                    onClick = { showAboutDialog = true }
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.DeleteForever,
+                    title = "Reset & Delete Local Data",
+                    subtitle = "Clears profile, attendance & notes on device",
+                    iconTint = MaterialTheme.colorScheme.error,
+                    showDivider = false,
+                    onClick = { showDeleteConfirm = true }
+                )
             }
         }
     }
 
+    // ---- Dialogs ----
     if (showEditProfile && profile != null) {
         var name by remember { mutableStateOf(profile.fullName) }
         var roll by remember { mutableStateOf(profile.rollNumber) }
         var batch by remember { mutableStateOf(profile.labBatch) }
-        var target by remember { mutableStateOf(profile.targetPercentage.toInt().toString()) }
         var start by remember { mutableStateOf(profile.sessionStartDate) }
         var end by remember { mutableStateOf(profile.sessionEndDate) }
         var pickerTarget by remember { mutableStateOf<String?>(null) }
 
         AlertDialog(
             onDismissRequest = { showEditProfile = false },
-            title = { Text("Edit Profile (Keeps History)") },
+            title = { Text("Edit Profile") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Full Name") }, singleLine = true)
                     OutlinedTextField(value = roll, onValueChange = { roll = it }, label = { Text("Roll Number") }, singleLine = true)
+                    Text("Lab Batch", style = MaterialTheme.typography.labelMedium)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("G1", "G2", "G3").forEach { b ->
                             FilterChip(selected = batch == b, onClick = { batch = b }, label = { Text(b) })
                         }
                     }
-                    OutlinedTextField(value = target, onValueChange = { target = it.filter(Char::isDigit) }, label = { Text("Target %") }, singleLine = true)
                     OutlinedButton(onClick = { pickerTarget = "START" }, modifier = Modifier.fillMaxWidth()) { Text("Start: $start") }
                     OutlinedButton(onClick = { pickerTarget = "END" }, modifier = Modifier.fillMaxWidth()) { Text("Teaching End: $end") }
                 }
@@ -360,7 +315,6 @@ fun ProfileScreen(
                             fullName = name.trim().ifBlank { profile.fullName },
                             rollNumber = roll.trim(),
                             labBatch = batch,
-                            targetPercentage = (target.toDoubleOrNull() ?: 75.0).coerceIn(50.0, 99.0),
                             sessionStartDate = start,
                             sessionEndDate = end
                         )
@@ -398,12 +352,11 @@ fun ProfileScreen(
         }
         AlertDialog(
             onDismissRequest = { showEditElectives = false },
-            title = { Text("Edit Electives (Keeps History)") },
+            title = { Text("Edit Electives") },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Unselect any slot to skip it. Historical marked attendance & notes are always preserved.", style = MaterialTheme.typography.bodySmall)
                     if (sec == null || sec.electiveSlots.isEmpty()) {
-                        Text("No elective slots configured for this section.")
+                        Text("No elective slots apply to this section.")
                     } else {
                         sec.electiveSlots.forEach { slot ->
                             Text(slot.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -417,10 +370,7 @@ fun ProfileScreen(
                             slot.options.forEach { opt ->
                                 FilterChip(
                                     selected = activeForSlot == opt.key,
-                                    onClick = {
-                                        chosen.removeAll(slotKeys)
-                                        chosen.add(opt.key)
-                                    },
+                                    onClick = { chosen.removeAll(slotKeys); chosen.add(opt.key) },
                                     label = { Text("${opt.subjectCode} [${opt.electiveGroup}]") }
                                 )
                             }
@@ -432,9 +382,126 @@ fun ProfileScreen(
                 Button(onClick = {
                     onUpdateProfile(profile.copy(selectedElectives = chosen.toList()))
                     showEditElectives = false
-                }) { Text("Save Electives") }
+                }) { Text("Save") }
             },
             dismissButton = { TextButton(onClick = { showEditElectives = false }) { Text("Cancel") } }
+        )
+    }
+
+    if (showTargetDialog && profile != null) {
+        var target by remember { mutableDoubleStateOf(profile.targetPercentage) }
+        var policy by remember { mutableStateOf(profile.policyMode) }
+        AlertDialog(
+            onDismissRequest = { showTargetDialog = false },
+            title = { Text("Attendance Target") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("${target.toInt()}%", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                    Slider(value = target.toFloat(), onValueChange = { target = it.toInt().toDouble() }, valueRange = 60f..95f, steps = 34)
+                    Text("Calculation Policy", style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AttendancePolicyMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = policy == mode,
+                                onClick = { policy = mode },
+                                label = { Text(if (mode == AttendancePolicyMode.COMBINED) "Combined" else "Separate T/P") }
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    onUpdateProfile(profile.copy(targetPercentage = target, policyMode = policy))
+                    showTargetDialog = false
+                }) { Text("Apply") }
+            },
+            dismissButton = { TextButton(onClick = { showTargetDialog = false }) { Text("Cancel") } }
+        )
+    }
+
+    if (showNotifDialog) {
+        var np by remember { mutableStateOf(state.notificationPref) }
+        AlertDialog(
+            onDismissRequest = { showNotifDialog = false },
+            title = { Text("Notification Settings") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SwitchRow("Pre-lecture reminders (${np.preLectureMinutesBefore}m)", np.preLectureEnabled) { np = np.copy(preLectureEnabled = it) }
+                    SwitchRow("Post-lecture prompts", np.postLectureEnabled) { np = np.copy(postLectureEnabled = it) }
+                    SwitchRow("Morning schedule summary", np.morningSummaryEnabled) { np = np.copy(morningSummaryEnabled = it) }
+                    SwitchRow("Low attendance warnings", np.lowAttendanceWarningEnabled) { np = np.copy(lowAttendanceWarningEnabled = it) }
+                }
+            },
+            confirmButton = {
+                Button(onClick = { onUpdateNotificationPrefs(np); showNotifDialog = false }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { showNotifDialog = false }) { Text("Cancel") } }
+        )
+    }
+
+    if (showThemeDialog) {
+        AlertDialog(
+            onDismissRequest = { showThemeDialog = false },
+            title = { Text("Appearance & Theme") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("SYSTEM", "LIGHT", "DARK").forEach { mode ->
+                            FilterChip(
+                                selected = state.preferences.darkMode == mode,
+                                onClick = { onSetThemeMode(mode) },
+                                label = { Text(mode.lowercase().replaceFirstChar { it.uppercase() }) }
+                            )
+                        }
+                    }
+                    SwitchRow("Dynamic wallpaper colors", state.preferences.dynamicColor) { onSetDynamicColor(it) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showThemeDialog = false }) { Text("Done") } }
+        )
+    }
+
+    if (showPlannerDialog) {
+        var newTodo by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showPlannerDialog = false },
+            title = { Text("Academic Planner") },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { showPlannerDialog = false; showAssignmentDialog = true }) { Text("+ Assignment") }
+                        OutlinedButton(onClick = { showPlannerDialog = false; showExamDialog = true }) { Text("+ Exam") }
+                        OutlinedButton(onClick = { showPlannerDialog = false; showHolidayDialog = true }) { Text("+ Holiday") }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(value = newTodo, onValueChange = { newTodo = it }, placeholder = { Text("New to-do item") }, modifier = Modifier.weight(1f), singleLine = true)
+                        IconButton(onClick = { onAddTodo(newTodo); newTodo = "" }) { Icon(Icons.Rounded.Add, contentDescription = "Add") }
+                    }
+                    state.todos.forEach { t ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = t.isDone, onCheckedChange = { onToggleTodo(t.id, it) })
+                            Text(t.title, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showPlannerDialog = false }) { Text("Close") } }
+        )
+    }
+
+    if (showAboutDialog) {
+        AlertDialog(
+            onDismissRequest = { showAboutDialog = false },
+            title = { Text("About AttendIQ") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Version 3.0.0", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("A personal offline-first attendance tracker and academic companion designed for DTU students.", style = MaterialTheme.typography.bodySmall)
+                    Text("All attendance data is self-reported and stored locally on your device. AttendIQ is not affiliated with or officially endorsed by DTU.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = { TextButton(onClick = { showAboutDialog = false }) { Text("OK") } }
         )
     }
 
@@ -442,14 +509,9 @@ fun ProfileScreen(
         var jsonInput by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showRestoreDialog = false },
-            title = { Text("Restore Local JSON Backup") },
+            title = { Text("Restore Local Backup") },
             text = { OutlinedTextField(value = jsonInput, onValueChange = { jsonInput = it }, label = { Text("Paste Backup JSON") }, minLines = 5) },
-            confirmButton = {
-                Button(onClick = {
-                    onRestoreJson(jsonInput)
-                    showRestoreDialog = false
-                }) { Text("Restore") }
-            },
+            confirmButton = { Button(onClick = { onRestoreJson(jsonInput); showRestoreDialog = false }) { Text("Restore") } },
             dismissButton = { TextButton(onClick = { showRestoreDialog = false }) { Text("Cancel") } }
         )
     }
@@ -458,15 +520,9 @@ fun ProfileScreen(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete all local data?") },
-            text = { Text("This permanently deletes your profile, attendance history, and notes on this device.") },
+            text = { Text("This permanently deletes your profile, attendance records, and notes on this device.") },
             confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                    onClick = {
-                        onDeleteAllData()
-                        showDeleteConfirm = false
-                    }
-                ) { Text("Delete Everything") }
+                Button(colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error), onClick = { onDeleteAllData(); showDeleteConfirm = false }) { Text("Delete") }
             },
             dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } }
         )
@@ -486,12 +542,7 @@ fun ProfileScreen(
                     OutlinedTextField(value = due, onValueChange = { due = it }, label = { Text("Due Date (YYYY-MM-DD)") }, singleLine = true)
                 }
             },
-            confirmButton = {
-                Button(onClick = {
-                    if (title.isNotBlank()) onAddAssignment(code.trim(), title.trim(), "", due.trim(), "HIGH")
-                    showAssignmentDialog = false
-                }) { Text("Add") }
-            },
+            confirmButton = { Button(onClick = { if (title.isNotBlank()) onAddAssignment(code.trim(), title.trim(), "", due.trim(), "HIGH"); showAssignmentDialog = false }) { Text("Add") } },
             dismissButton = { TextButton(onClick = { showAssignmentDialog = false }) { Text("Cancel") } }
         )
     }
@@ -500,7 +551,7 @@ fun ProfileScreen(
         var code by remember { mutableStateOf(state.subjectRows.firstOrNull()?.subject?.code ?: "IT302n") }
         var title by remember { mutableStateOf("Mid-Sem Exam") }
         var date by remember { mutableStateOf(CampusClock.today().plusDays(30).format(CampusClock.DATE_FMT)) }
-        var room by remember { mutableStateOf("TBA") }
+        var room by remember { mutableStateOf("To be announced") }
         AlertDialog(
             onDismissRequest = { showExamDialog = false },
             title = { Text("Add Examination") },
@@ -512,12 +563,7 @@ fun ProfileScreen(
                     OutlinedTextField(value = room, onValueChange = { room = it }, label = { Text("Room / Hall") }, singleLine = true)
                 }
             },
-            confirmButton = {
-                Button(onClick = {
-                    onAddExam(code.trim(), title.trim(), "MID_SEM", date.trim(), "10:00", room.trim(), "")
-                    showExamDialog = false
-                }) { Text("Add") }
-            },
+            confirmButton = { Button(onClick = { onAddExam(code.trim(), title.trim(), "MID_SEM", date.trim(), "10:00", room.trim(), ""); showExamDialog = false }) { Text("Add") } },
             dismissButton = { TextButton(onClick = { showExamDialog = false }) { Text("Cancel") } }
         )
     }
@@ -527,26 +573,21 @@ fun ProfileScreen(
         var date by remember { mutableStateOf(CampusClock.today().plusDays(10).format(CampusClock.DATE_FMT)) }
         AlertDialog(
             onDismissRequest = { showHolidayDialog = false },
-            title = { Text("Add Holiday / Academic Break") },
+            title = { Text("Add Holiday") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Holiday Title") }, singleLine = true)
                     OutlinedTextField(value = date, onValueChange = { date = it }, label = { Text("Date (YYYY-MM-DD)") }, singleLine = true)
                 }
             },
-            confirmButton = {
-                Button(onClick = {
-                    if (title.isNotBlank()) onAddHoliday(date.trim(), title.trim(), HolidayType.PUBLIC, "Added by student")
-                    showHolidayDialog = false
-                }) { Text("Add") }
-            },
+            confirmButton = { Button(onClick = { if (title.isNotBlank()) onAddHoliday(date.trim(), title.trim(), HolidayType.PUBLIC, "Added by student"); showHolidayDialog = false }) { Text("Add") } },
             dismissButton = { TextButton(onClick = { showHolidayDialog = false }) { Text("Cancel") } }
         )
     }
 }
 
 @Composable
-private fun SettingSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f).padding(end = 8.dp))
         Switch(checked = checked, onCheckedChange = onChange)
