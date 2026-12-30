@@ -1,0 +1,274 @@
+package com.attendiq.core.database
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ProfileDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertStudent(student: StudentEntity)
+
+    @Query("SELECT * FROM students LIMIT 1")
+    fun observeStudent(): Flow<StudentEntity?>
+
+    @Query("SELECT * FROM students LIMIT 1")
+    suspend fun getStudent(): StudentEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertProfile(profile: AcademicProfileEntity)
+
+    @Query("SELECT * FROM academic_profiles WHERE isActive = 1 LIMIT 1")
+    fun observeActiveProfile(): Flow<AcademicProfileEntity?>
+
+    @Query("SELECT * FROM academic_profiles WHERE isActive = 1 LIMIT 1")
+    suspend fun getActiveProfile(): AcademicProfileEntity?
+
+    @Query("SELECT * FROM academic_profiles ORDER BY updatedAt DESC")
+    fun observeAllProfiles(): Flow<List<AcademicProfileEntity>>
+
+    @Query("UPDATE academic_profiles SET isActive = 0")
+    suspend fun deactivateAllProfiles()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertPolicy(policy: AttendancePolicyEntity)
+
+    @Query("SELECT * FROM attendance_policies WHERE profileId = :profileId")
+    fun observePolicies(profileId: String): Flow<List<AttendancePolicyEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertBaseline(baseline: AttendanceBaselineEntity)
+
+    @Query("SELECT * FROM attendance_baselines WHERE profileId = :profileId")
+    fun observeBaselines(profileId: String): Flow<List<AttendanceBaselineEntity>>
+
+    @Query("SELECT * FROM attendance_baselines WHERE profileId = :profileId")
+    suspend fun getBaselines(profileId: String): List<AttendanceBaselineEntity>
+
+    @Query("DELETE FROM students")
+    suspend fun deleteAllStudents()
+}
+
+@Dao
+interface CatalogDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertBranches(items: List<BranchEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSemesters(items: List<SemesterEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSections(items: List<SectionEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertLabBatches(items: List<LabBatchEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSessions(items: List<AcademicSessionEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSubjects(items: List<SubjectEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFaculties(items: List<FacultyEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTimetableVersion(version: TimetableVersionEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTimetableSlots(items: List<TimetableSlotEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAmbiguityFlags(items: List<AmbiguityFlagEntity>)
+
+    @Query("SELECT COUNT(*) FROM timetable_slots")
+    suspend fun countSlots(): Int
+
+    @Query("SELECT * FROM subjects ORDER BY code ASC")
+    fun observeSubjects(): Flow<List<SubjectEntity>>
+
+    @Query("SELECT * FROM subjects WHERE code = :code LIMIT 1")
+    suspend fun getSubjectByCode(code: String): SubjectEntity?
+
+    @Query("SELECT * FROM subjects")
+    suspend fun getAllSubjects(): List<SubjectEntity>
+
+    @Query("SELECT * FROM timetable_slots WHERE sectionKey = :sectionKey OR (:sem = 6 AND sectionKey = 'IT_S6_A' AND electiveGroup IS NOT NULL) ORDER BY dayOfWeek, startTime")
+    suspend fun getSlotsForSection(sectionKey: String, sem: Int): List<TimetableSlotEntity>
+
+    @Query("SELECT * FROM timetable_slots WHERE subjectCode = :subjectCode ORDER BY dayOfWeek, startTime")
+    fun observeSlotsForSubject(subjectCode: String): Flow<List<TimetableSlotEntity>>
+
+    @Query("SELECT * FROM ambiguity_flags ORDER BY CASE severity WHEN 'HIGH' THEN 0 WHEN 'WARNING' THEN 1 ELSE 2 END, id ASC")
+    fun observeAmbiguityFlags(): Flow<List<AmbiguityFlagEntity>>
+
+    @Query("UPDATE ambiguity_flags SET isResolved = :resolved, resolutionNote = :note WHERE id = :id")
+    suspend fun updateAmbiguityResolution(id: String, resolved: Boolean, note: String?)
+
+    @Query("UPDATE subjects SET targetPercentage = :target WHERE code = :code")
+    suspend fun updateSubjectTarget(code: String, target: Double)
+}
+
+@Dao
+interface LectureDao {
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertInstancesIgnore(items: List<LectureInstanceEntity>): List<Long>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertInstance(item: LectureInstanceEntity)
+
+    @Query("SELECT * FROM lecture_instances WHERE sectionKey = :sectionKey ORDER BY date ASC, startTime ASC")
+    fun observeInstancesForSection(sectionKey: String): Flow<List<LectureInstanceEntity>>
+
+    @Query("SELECT * FROM lecture_instances ORDER BY date ASC, startTime ASC")
+    fun observeAllInstances(): Flow<List<LectureInstanceEntity>>
+
+    @Query("SELECT * FROM lecture_instances WHERE date = :date ORDER BY startTime ASC")
+    fun observeInstancesByDate(date: String): Flow<List<LectureInstanceEntity>>
+
+    @Query("SELECT * FROM lecture_instances WHERE id = :id LIMIT 1")
+    suspend fun getInstanceById(id: String): LectureInstanceEntity?
+
+    @Query("SELECT * FROM lecture_instances WHERE subjectCode = :subjectCode ORDER BY date DESC, startTime DESC")
+    fun observeInstancesForSubject(subjectCode: String): Flow<List<LectureInstanceEntity>>
+
+    @Query("DELETE FROM lecture_instances WHERE date >= :fromDate AND isExtraClass = 0 AND id NOT IN (SELECT lectureInstanceId FROM attendance_records)")
+    suspend fun deleteFutureUnmarkedInstances(fromDate: String)
+
+    @Query("SELECT * FROM lecture_instances WHERE sectionKey = :sectionKey AND date >= :fromDate ORDER BY date ASC, startTime ASC")
+    suspend fun getUpcomingInstances(sectionKey: String, fromDate: String): List<LectureInstanceEntity>
+
+    @Query("SELECT * FROM lecture_instances")
+    suspend fun getAllInstancesOnce(): List<LectureInstanceEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAttendance(record: AttendanceRecordEntity)
+
+    @Query("SELECT * FROM attendance_records")
+    fun observeAllAttendance(): Flow<List<AttendanceRecordEntity>>
+
+    @Query("SELECT * FROM attendance_records WHERE lectureInstanceId = :instanceId LIMIT 1")
+    suspend fun getAttendanceForInstance(instanceId: String): AttendanceRecordEntity?
+
+    @Query("SELECT * FROM attendance_records")
+    suspend fun getAllAttendanceOnce(): List<AttendanceRecordEntity>
+
+    @Query("DELETE FROM attendance_records")
+    suspend fun clearAllAttendance()
+
+    @Query("DELETE FROM lecture_instances")
+    suspend fun clearAllInstances()
+
+    @Query("UPDATE lecture_instances SET rescheduledToInstanceId = :toId WHERE id = :fromId")
+    suspend fun linkRescheduledTo(fromId: String, toId: String)
+
+    @Query("UPDATE lecture_instances SET room = :room, facultyName = :faculty WHERE id = :instanceId")
+    suspend fun updateInstanceDetails(instanceId: String, room: String, faculty: String)
+}
+
+@Dao
+interface NotesDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertNote(note: LectureNoteEntity)
+
+    @Delete
+    suspend fun deleteNote(note: LectureNoteEntity)
+
+    @Query("SELECT * FROM lecture_notes ORDER BY date DESC, createdAt DESC")
+    fun observeAllNotes(): Flow<List<LectureNoteEntity>>
+
+    @Query("SELECT * FROM lecture_notes WHERE subjectCode = :subjectCode ORDER BY date DESC, createdAt DESC")
+    fun observeNotesForSubject(subjectCode: String): Flow<List<LectureNoteEntity>>
+
+    @Query("SELECT * FROM lecture_notes WHERE lectureInstanceId = :instanceId LIMIT 1")
+    suspend fun getNoteForInstance(instanceId: String): LectureNoteEntity?
+
+    @Query("SELECT * FROM lecture_notes WHERE title LIKE '%' || :query || '%' OR content LIKE '%' || :query || '%' OR importantTopics LIKE '%' || :query || '%' OR subjectCode LIKE '%' || :query || '%' ORDER BY date DESC")
+    fun searchNotes(query: String): Flow<List<LectureNoteEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAttachment(attachment: AttachmentEntity)
+
+    @Query("SELECT * FROM attachments WHERE noteId = :noteId")
+    fun observeAttachments(noteId: String): Flow<List<AttachmentEntity>>
+
+    @Query("DELETE FROM attachments WHERE id = :id")
+    suspend fun deleteAttachment(id: String)
+
+    @Query("SELECT * FROM lecture_notes")
+    suspend fun getAllNotesOnce(): List<LectureNoteEntity>
+}
+
+@Dao
+interface ProductivityDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAssignment(item: AssignmentEntity)
+
+    @Delete
+    suspend fun deleteAssignment(item: AssignmentEntity)
+
+    @Query("SELECT * FROM assignments ORDER BY dueDate ASC")
+    fun observeAssignments(): Flow<List<AssignmentEntity>>
+
+    @Query("UPDATE assignments SET status = :status WHERE id = :id")
+    suspend fun updateAssignmentStatus(id: String, status: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertExam(item: ExaminationEntity)
+
+    @Delete
+    suspend fun deleteExam(item: ExaminationEntity)
+
+    @Query("SELECT * FROM examinations ORDER BY examDate ASC")
+    fun observeExams(): Flow<List<ExaminationEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertHolidaysIgnore(items: List<HolidayEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertHoliday(item: HolidayEntity)
+
+    @Delete
+    suspend fun deleteHoliday(item: HolidayEntity)
+
+    @Query("SELECT * FROM holidays ORDER BY date ASC")
+    fun observeHolidays(): Flow<List<HolidayEntity>>
+
+    @Query("SELECT * FROM holidays")
+    suspend fun getHolidaysOnce(): List<HolidayEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertTodo(item: TodoItemEntity)
+
+    @Delete
+    suspend fun deleteTodo(item: TodoItemEntity)
+
+    @Query("SELECT * FROM todo_items ORDER BY isDone ASC, createdAt DESC")
+    fun observeTodos(): Flow<List<TodoItemEntity>>
+
+    @Query("UPDATE todo_items SET isDone = :done WHERE id = :id")
+    suspend fun toggleTodo(id: String, done: Boolean)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertNotificationPref(pref: NotificationPreferenceEntity)
+
+    @Query("SELECT * FROM notification_preferences WHERE id = 'default' LIMIT 1")
+    fun observeNotificationPref(): Flow<NotificationPreferenceEntity?>
+
+    @Query("SELECT * FROM notification_preferences WHERE id = 'default' LIMIT 1")
+    suspend fun getNotificationPref(): NotificationPreferenceEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCommunityReport(report: CommunityReportEntity)
+
+    @Query("SELECT * FROM community_reports ORDER BY createdAt DESC")
+    fun observeCommunityReports(): Flow<List<CommunityReportEntity>>
+
+    @Query("UPDATE community_reports SET status = :status WHERE id = :id")
+    suspend fun updateCommunityReportStatus(id: String, status: String)
+}

@@ -1,0 +1,644 @@
+{
+  "institution": "Delhi Technological University (DTU)",
+  "department": "Department of Information Technology",
+  "sessionName": "Even Semester 2026-27",
+  "effectiveFrom": "2027-01-01",
+  "version": "V1",
+  "sourceFiles": [
+    "ClassRoom wise Timetable Even Sem 2026-27 V1 (13 pages)",
+    "First Year Timetable Even Sem 2026-27 V1 (9 pages)",
+    "Labwise Timetable Even Sem 2026-27 V1 (8 pages)",
+    "Sem Wise Timetable Even Sem 2026-27 V1 (33 pages)"
+  ],
+  "defaultStartDate": "2027-01-01",
+  "defaultEndDate": "2027-05-15",
+  "labRooms": {
+    "DSCA LAB": "AB3-006",
+    "ML LAB": "AB3-015",
+    "IS LAB": "AB3-017",
+    "DSA LAB": "AB3-B05",
+    "PR LAB": "AB3-B07",
+    "NIOT LAB": "AB3-B15",
+    "OS LAB": "AB3-B17",
+    "OOPS LAB": "AB3-806"
+  },
+  "faculties": [
+    { "code": "AC", "fullName": "Dr. Anamika Chauhan", "isPhdScholar": false, "isTba": false },
+    { "code": "AD", "fullName": "Ms. Ashish Dabas", "isPhdScholar": false, "isTba": false },
+    { "code": "AKP", "fullName": "Aman Kumar Pandey", "isPhdScholar": false, "isTba": false },
+    { "code": "AM", "fullName": "Dr. Akshay Mool", "isPhdScholar": false, "isTba": false },
+    { "code": "ANR", "fullName": "Dr. Anuradha", "isPhdScholar": false, "isTba": false },
+    { "code": "AP", "fullName": "Mr. Ashutosh Pandey", "isPhdScholar": false, "isTba": false },
+    { "code": "AT", "fullName": "Dr. Anita Thakur", "isPhdScholar": false, "isTba": false },
+    { "code": "AY", "fullName": "Dr. Ankit Yadav", "isPhdScholar": false, "isTba": false },
+    { "code": "BV", "fullName": "Dr. Bindu Verma", "isPhdScholar": false, "isTba": false },
+    { "code": "DKV", "fullName": "Prof. Dinesh Kumar Vishwakarma", "isPhdScholar": false, "isTba": false },
+    { "code": "DP", "fullName": "Ms. Deepika", "isPhdScholar": false, "isTba": false },
+    { "code": "GL", "fullName": "Mr. Gurbaksh Lal", "isPhdScholar": false, "isTba": false },
+    { "code": "KS", "fullName": "Prof. Kapil Sharma", "isPhdScholar": false, "isTba": false },
+    { "code": "MA", "fullName": "Ms. Muskan Agarwal", "isPhdScholar": false, "isTba": false },
+    { "code": "RA", "fullName": "Dr. Ritu Agarwal", "isPhdScholar": false, "isTba": false },
+    { "code": "RB", "fullName": "Mr. Rohan Bajaj", "isPhdScholar": false, "isTba": false },
+    { "code": "RG", "fullName": "Dr. Rahul Gupta", "isPhdScholar": false, "isTba": false },
+    { "code": "SB", "fullName": "Ms. Shikha Bansal", "isPhdScholar": false, "isTba": false },
+    { "code": "SG", "fullName": "Dr. Shally Gupta", "isPhdScholar": false, "isTba": false },
+    { "code": "SK", "fullName": "Mr. Md. Shahbaz Khan", "isPhdScholar": false, "isTba": false },
+    { "code": "SS", "fullName": "Prof. Seba Susan", "isPhdScholar": false, "isTba": false },
+    { "code": "TBA", "fullName": "External instructor (TBA)", "isPhdScholar": false, "isTba": true },
+    { "code": "VR", "fullName": "Prof. Virender Ranga", "isPhdScholar": false, "isTba": false },
+    { "code": "VS", "fullName": "Dr. Varsha Sisaudia", "isPhdScholar": false, "isTba": false },
+    { "code": "PHD-AA", "fullName": "Aditi Arya", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-ABK", "fullName": "Abhishek Kumar", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-AK", "fullName": "Asha Kumari", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-AMM", "fullName": "Amar Manhar", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-APS", "fullName": "Akhand Pratap Singh", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-ARJ", "fullName": "Aditya Raj", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-AS", "fullName": "Abhirupa Sen", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-BW", "fullName": "Bhawna", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-DJ", "fullName": "Drishti Jain", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-DK", "fullName": "Devika Karki", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-HA", "fullName": "Himani Aggarwal", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-HS", "fullName": "Harsh Sinha", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-HV", "fullName": "Himanshu Verma", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-ITG", "fullName": "Ishika Tyagi", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-KJ", "fullName": "Khushi Jindal", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-KPS", "fullName": "Kshitij Prakash Srivastava", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-LL", "fullName": "Lalita Luthra", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-MRPS", "fullName": "Muhammed Raihan P. S.", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-NGN", "fullName": "Nanda Gopal Naskar", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-NS", "fullName": "Nishant", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-PNY", "fullName": "Pothuraju Naveen Yadav", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-PRM", "fullName": "Prakhar Mishra", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-PRS", "fullName": "Preeti Singh", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-PSG", "fullName": "Prateek Singh Gurjar", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-RK", "fullName": "Ritesh Kumar", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-RKJ", "fullName": "Renu Kumari Jha", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-RN", "fullName": "Renu", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-RS", "fullName": "Ranu Singh", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-SAT", "fullName": "Sanjana Tomer", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-SEM", "fullName": "Seema", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-SH", "fullName": "Shankar", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-SI", "fullName": "Sunanda Immanni", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-TB", "fullName": "Tameshwari Bande", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-VA", "fullName": "Vaibhav", "isPhdScholar": true, "isTba": false },
+    { "code": "PHD-VRA", "fullName": "V Ravi", "isPhdScholar": true, "isTba": false }
+  ],
+  "sections": [
+    {
+      "key": "IT_S6_A",
+      "branchCode": "IT",
+      "branchName": "Information Technology",
+      "semesterNumber": 6,
+      "sectionName": "A",
+      "yearLabel": "3rd Year",
+      "batches": ["G1", "G2", "G3"],
+      "electiveSlots": [
+        {
+          "slotLabel": "E1",
+          "title": "Elective Slot 1 (Morning)",
+          "options": [
+            { "key": "E1 A|IT308", "electiveGroup": "E1 A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "facultyHint": "Mr. Gurbaksh Lal (AB3-216)" },
+            { "key": "E1 A|IT320", "electiveGroup": "E1 A", "subjectCode": "IT320", "subjectName": "Cyber Security", "facultyHint": "Prof. Kapil Sharma (AB3-218)" },
+            { "key": "E1 B|IT308", "electiveGroup": "E1 B", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "facultyHint": "Ms. Deepika (AB3-214)" },
+            { "key": "E1 B|IT320", "electiveGroup": "E1 B", "subjectCode": "IT320", "subjectName": "Cyber Security", "facultyHint": "Ms. Shikha Bansal (AB3-215)" }
+          ]
+        },
+        {
+          "slotLabel": "E2",
+          "title": "Elective Slot 2 (4–6 PM Mon/Wed/Fri)",
+          "options": [
+            { "key": "E2|IT322n", "electiveGroup": "E2", "subjectCode": "IT322n", "subjectName": "Computer Vision", "facultyHint": "Dr. Anuradha (AB3-214)" },
+            { "key": "E2|IT330n", "electiveGroup": "E2", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Comm.", "facultyHint": "Dr. Anamika Chauhan (AB3-215)" }
+          ]
+        },
+        {
+          "slotLabel": "E3",
+          "title": "Elective Slot 3 (Afternoon)",
+          "options": [
+            { "key": "E3|IT318n", "electiveGroup": "E3", "subjectCode": "IT318n", "subjectName": "Natural Language Processing", "facultyHint": "Prof. Seba Susan (AB3-008)" }
+          ]
+        },
+        {
+          "slotLabel": "E4",
+          "title": "Elective Slot 4 (10–12 AM)",
+          "options": [
+            { "key": "E4|IT310n", "electiveGroup": "E4", "subjectCode": "IT310n", "subjectName": "Secure Coding", "facultyHint": "Dr. Anita Thakur (AB3-216)" },
+            { "key": "E4 A|IT326", "electiveGroup": "E4 A", "subjectCode": "IT326", "subjectName": "Software Testing", "facultyHint": "Mr. Md. Shahbaz Khan (AB3-218)" },
+            { "key": "E4 B|IT326", "electiveGroup": "E4 B", "subjectCode": "IT326", "subjectName": "Software Testing", "facultyHint": "Ms. Muskan Agarwal (AB3-214)" }
+          ]
+        },
+        {
+          "slotLabel": "E5",
+          "title": "Elective Slot 5 (8–10 AM Tue/Wed/Thu)",
+          "options": [
+            { "key": "E5|IT304N", "electiveGroup": "E5", "subjectCode": "IT304N", "subjectName": "Cyber Forensics (Elective)", "facultyHint": "Ms. Deepika (AB3-216)" },
+            { "key": "E5|IT328n", "electiveGroup": "E5", "subjectCode": "IT328n", "subjectName": "Competitive Programming", "facultyHint": "Mr. Gurbaksh Lal (AB3-218)" },
+            { "key": "E5|IT332n", "electiveGroup": "E5", "subjectCode": "IT332n", "subjectName": "Intelligent IoT", "facultyHint": "Dr. Anamika Chauhan (AB3-215)" },
+            { "key": "E5|IT414", "electiveGroup": "E5", "subjectCode": "IT414", "subjectName": "Semantic Web & Web Mining", "facultyHint": "Ms. Shikha Bansal (AB3-214)" }
+          ]
+        },
+        {
+          "slotLabel": "E6",
+          "title": "Elective Slot 6 (4–6 PM Tue/Thu)",
+          "options": [
+            { "key": "E6|IT330n", "electiveGroup": "E6", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Comm.", "facultyHint": "Dr. Anamika Chauhan (AB3-215)" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "IT_S6_B",
+      "branchCode": "IT",
+      "branchName": "Information Technology",
+      "semesterNumber": 6,
+      "sectionName": "B",
+      "yearLabel": "3rd Year",
+      "batches": ["G1", "G2", "G3"],
+      "electiveSlots": [
+        {
+          "slotLabel": "E1",
+          "title": "Elective Slot 1",
+          "options": [
+            { "key": "E1 A|IT308", "electiveGroup": "E1 A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "facultyHint": "Mr. Gurbaksh Lal (AB3-216)" },
+            { "key": "E1 A|IT320", "electiveGroup": "E1 A", "subjectCode": "IT320", "subjectName": "Cyber Security", "facultyHint": "Prof. Kapil Sharma (AB3-218)" },
+            { "key": "E1 B|IT308", "electiveGroup": "E1 B", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "facultyHint": "Ms. Deepika (AB3-214)" },
+            { "key": "E1 B|IT320", "electiveGroup": "E1 B", "subjectCode": "IT320", "subjectName": "Cyber Security", "facultyHint": "Ms. Shikha Bansal (AB3-215)" }
+          ]
+        },
+        {
+          "slotLabel": "E2",
+          "title": "Elective Slot 2",
+          "options": [
+            { "key": "E2|IT322n", "electiveGroup": "E2", "subjectCode": "IT322n", "subjectName": "Computer Vision", "facultyHint": "Dr. Anuradha (AB3-214)" },
+            { "key": "E2|IT330n", "electiveGroup": "E2", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Comm.", "facultyHint": "Dr. Anamika Chauhan (AB3-215)" }
+          ]
+        },
+        {
+          "slotLabel": "E3",
+          "title": "Elective Slot 3",
+          "options": [
+            { "key": "E3|IT318n", "electiveGroup": "E3", "subjectCode": "IT318n", "subjectName": "Natural Language Processing", "facultyHint": "Prof. Seba Susan (AB3-008)" }
+          ]
+        },
+        {
+          "slotLabel": "E4",
+          "title": "Elective Slot 4",
+          "options": [
+            { "key": "E4|IT310n", "electiveGroup": "E4", "subjectCode": "IT310n", "subjectName": "Secure Coding", "facultyHint": "Dr. Anita Thakur (AB3-216)" },
+            { "key": "E4 A|IT326", "electiveGroup": "E4 A", "subjectCode": "IT326", "subjectName": "Software Testing", "facultyHint": "Mr. Md. Shahbaz Khan (AB3-218)" },
+            { "key": "E4 B|IT326", "electiveGroup": "E4 B", "subjectCode": "IT326", "subjectName": "Software Testing", "facultyHint": "Ms. Muskan Agarwal (AB3-214)" }
+          ]
+        },
+        {
+          "slotLabel": "E5",
+          "title": "Elective Slot 5",
+          "options": [
+            { "key": "E5|IT304N", "electiveGroup": "E5", "subjectCode": "IT304N", "subjectName": "Cyber Forensics (Elective)", "facultyHint": "Ms. Deepika (AB3-216)" },
+            { "key": "E5|IT328n", "electiveGroup": "E5", "subjectCode": "IT328n", "subjectName": "Competitive Programming", "facultyHint": "Mr. Gurbaksh Lal (AB3-218)" },
+            { "key": "E5|IT332n", "electiveGroup": "E5", "subjectCode": "IT332n", "subjectName": "Intelligent IoT", "facultyHint": "Dr. Anamika Chauhan (AB3-215)" },
+            { "key": "E5|IT414", "electiveGroup": "E5", "subjectCode": "IT414", "subjectName": "Semantic Web & Web Mining", "facultyHint": "Ms. Shikha Bansal (AB3-214)" }
+          ]
+        },
+        {
+          "slotLabel": "E6",
+          "title": "Elective Slot 6",
+          "options": [
+            { "key": "E6|IT330n", "electiveGroup": "E6", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Comm.", "facultyHint": "Dr. Anamika Chauhan (AB3-215)" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "IT_S6_C",
+      "branchCode": "IT",
+      "branchName": "Information Technology",
+      "semesterNumber": 6,
+      "sectionName": "C",
+      "yearLabel": "3rd Year",
+      "batches": ["G1", "G2", "G3"],
+      "electiveSlots": [
+        {
+          "slotLabel": "E1",
+          "title": "Elective Slot 1",
+          "options": [
+            { "key": "E1 A|IT308", "electiveGroup": "E1 A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "facultyHint": "Mr. Gurbaksh Lal (AB3-216)" },
+            { "key": "E1 A|IT320", "electiveGroup": "E1 A", "subjectCode": "IT320", "subjectName": "Cyber Security", "facultyHint": "Prof. Kapil Sharma (AB3-218)" },
+            { "key": "E1 B|IT308", "electiveGroup": "E1 B", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "facultyHint": "Ms. Deepika (AB3-214)" },
+            { "key": "E1 B|IT320", "electiveGroup": "E1 B", "subjectCode": "IT320", "subjectName": "Cyber Security", "facultyHint": "Ms. Shikha Bansal (AB3-215)" }
+          ]
+        },
+        {
+          "slotLabel": "E2",
+          "title": "Elective Slot 2",
+          "options": [
+            { "key": "E2|IT322n", "electiveGroup": "E2", "subjectCode": "IT322n", "subjectName": "Computer Vision", "facultyHint": "Dr. Anuradha (AB3-214)" },
+            { "key": "E2|IT330n", "electiveGroup": "E2", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Comm.", "facultyHint": "Dr. Anamika Chauhan (AB3-215)" }
+          ]
+        },
+        {
+          "slotLabel": "E3",
+          "title": "Elective Slot 3",
+          "options": [
+            { "key": "E3|IT318n", "electiveGroup": "E3", "subjectCode": "IT318n", "subjectName": "Natural Language Processing", "facultyHint": "Prof. Seba Susan (AB3-008)" }
+          ]
+        },
+        {
+          "slotLabel": "E4",
+          "title": "Elective Slot 4",
+          "options": [
+            { "key": "E4|IT310n", "electiveGroup": "E4", "subjectCode": "IT310n", "subjectName": "Secure Coding", "facultyHint": "Dr. Anita Thakur (AB3-216)" },
+            { "key": "E4 A|IT326", "electiveGroup": "E4 A", "subjectCode": "IT326", "subjectName": "Software Testing", "facultyHint": "Mr. Md. Shahbaz Khan (AB3-218)" },
+            { "key": "E4 B|IT326", "electiveGroup": "E4 B", "subjectCode": "IT326", "subjectName": "Software Testing", "facultyHint": "Ms. Muskan Agarwal (AB3-214)" }
+          ]
+        },
+        {
+          "slotLabel": "E5",
+          "title": "Elective Slot 5",
+          "options": [
+            { "key": "E5|IT304N", "electiveGroup": "E5", "subjectCode": "IT304N", "subjectName": "Cyber Forensics (Elective)", "facultyHint": "Ms. Deepika (AB3-216)" },
+            { "key": "E5|IT328n", "electiveGroup": "E5", "subjectCode": "IT328n", "subjectName": "Competitive Programming", "facultyHint": "Mr. Gurbaksh Lal (AB3-218)" },
+            { "key": "E5|IT332n", "electiveGroup": "E5", "subjectCode": "IT332n", "subjectName": "Intelligent IoT", "facultyHint": "Dr. Anamika Chauhan (AB3-215)" },
+            { "key": "E5|IT414", "electiveGroup": "E5", "subjectCode": "IT414", "subjectName": "Semantic Web & Web Mining", "facultyHint": "Ms. Shikha Bansal (AB3-214)" }
+          ]
+        },
+        {
+          "slotLabel": "E6",
+          "title": "Elective Slot 6",
+          "options": [
+            { "key": "E6|IT330n", "electiveGroup": "E6", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Comm.", "facultyHint": "Dr. Anamika Chauhan (AB3-215)" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "IT_S4_A",
+      "branchCode": "IT",
+      "branchName": "Information Technology",
+      "semesterNumber": 4,
+      "sectionName": "A",
+      "yearLabel": "2nd Year",
+      "batches": ["G1", "G2", "G3"],
+      "electiveSlots": []
+    },
+    {
+      "key": "IT_S4_B",
+      "branchCode": "IT",
+      "branchName": "Information Technology",
+      "semesterNumber": 4,
+      "sectionName": "B",
+      "yearLabel": "2nd Year",
+      "batches": ["G1", "G2", "G3"],
+      "electiveSlots": []
+    },
+    {
+      "key": "CY_S4_A",
+      "branchCode": "CY",
+      "branchName": "Cyber Security",
+      "semesterNumber": 4,
+      "sectionName": "A",
+      "yearLabel": "2nd Year",
+      "batches": ["G1", "G2", "G3"],
+      "electiveSlots": []
+    },
+    {
+      "key": "IT_S2_Sec1",
+      "branchCode": "IT",
+      "branchName": "Information Technology",
+      "semesterNumber": 2,
+      "sectionName": "Sec1",
+      "yearLabel": "1st Year",
+      "batches": ["G1", "G2", "G3"],
+      "electiveSlots": []
+    },
+    {
+      "key": "IT_S2_Sec2",
+      "branchCode": "IT",
+      "branchName": "Information Technology",
+      "semesterNumber": 2,
+      "sectionName": "Sec2",
+      "yearLabel": "1st Year",
+      "batches": ["G1", "G2", "G3"],
+      "electiveSlots": []
+    }
+  ],
+  "subjects": [
+    { "id": "IT302n", "code": "IT302n", "name": "Data Engineering & Analytics", "shortName": "DEA", "branchCode": "IT", "semesterNumber": 6, "isElective": false, "colorHex": 4281887467, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT304", "code": "IT304", "name": "Cyber Forensics", "shortName": "CF (Core)", "branchCode": "IT", "semesterNumber": 6, "isElective": false, "colorHex": 4293877842, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "MG302", "code": "MG302", "name": "Fundamentals of Management", "shortName": "Mgmt", "branchCode": "IT", "semesterNumber": 6, "isElective": false, "colorHex": 4292381190, "targetPercentage": 75.0, "credits": 3.0, "notes": "Listed as External course — TBA in classroom-wise PDF" },
+    { "id": "IT308", "code": "IT308", "name": "Pattern Recognition & Applications", "shortName": "PRA", "branchCode": "IT", "semesterNumber": 6, "isElective": true, "electiveGroup": "E1", "colorHex": 4284705270, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT320", "code": "IT320", "name": "Cyber Security", "shortName": "CyberSec", "branchCode": "IT", "semesterNumber": 6, "isElective": true, "electiveGroup": "E1", "colorHex": 4286274534, "targetPercentage": 75.0, "credits": 4.0, "notes": "Abbreviated 'CY' in classroom-wise PDF" },
+    { "id": "IT322n", "code": "IT322n", "name": "Computer Vision", "shortName": "CV", "branchCode": "IT", "semesterNumber": 6, "isElective": true, "electiveGroup": "E2", "colorHex": 4288241132, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT330n", "code": "IT330n", "name": "Ubiquitous Sensing, Computing & Communication", "shortName": "USCC", "branchCode": "IT", "semesterNumber": 6, "isElective": true, "electiveGroup": "E2/E6", "colorHex": 4281185989, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT318n", "code": "IT318n", "name": "Natural Language Processing", "shortName": "NLP", "branchCode": "IT", "semesterNumber": 6, "isElective": true, "electiveGroup": "E3", "colorHex": 4279216780, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT310n", "code": "IT310n", "name": "Secure Coding", "shortName": "SecCode", "branchCode": "IT", "semesterNumber": 6, "isElective": true, "electiveGroup": "E4", "colorHex": 4286874137, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT326", "code": "IT326", "name": "Software Testing", "shortName": "ST", "branchCode": "IT", "semesterNumber": 6, "isElective": true, "electiveGroup": "E4", "colorHex": 4281379434, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT304N", "code": "IT304N", "name": "Cyber Forensics (Elective)", "shortName": "CF (E5)", "branchCode": "IT", "semesterNumber": 6, "isElective": true, "electiveGroup": "E5", "colorHex": 4292954958, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT328n", "code": "IT328n", "name": "Competitive Programming", "shortName": "CP", "branchCode": "IT", "semesterNumber": 6, "isElective": true, "electiveGroup": "E5", "colorHex": 4282085183, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT332n", "code": "IT332n", "name": "Intelligent IoT", "shortName": "IoT", "branchCode": "IT", "semesterNumber": 6, "isElective": true, "electiveGroup": "E5", "colorHex": 4282157033, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT414", "code": "IT414", "name": "Semantic Web & Web Mining", "shortName": "SWWM", "branchCode": "IT", "semesterNumber": 6, "isElective": true, "electiveGroup": "E5", "colorHex": 4294277166, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT202n", "code": "IT202n", "name": "Software Engineering", "shortName": "SE", "branchCode": "IT", "semesterNumber": 4, "isElective": false, "colorHex": 4281887467, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT204n", "code": "IT204n", "name": "Operating Systems", "shortName": "OS", "branchCode": "IT", "semesterNumber": 4, "isElective": false, "colorHex": 4279216780, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT206n", "code": "IT206n", "name": "Database Management Systems", "shortName": "DBMS", "branchCode": "IT", "semesterNumber": 4, "isElective": false, "colorHex": 4286274534, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT208n", "code": "IT208n", "name": "Algorithm Analysis & Design", "shortName": "ADA", "branchCode": "IT", "semesterNumber": 4, "isElective": false, "colorHex": 4293877842, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT210n", "code": "IT210n", "name": "Machine Learning", "shortName": "ML", "branchCode": "IT", "semesterNumber": 4, "isElective": false, "colorHex": 4281379434, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "CY202", "code": "CY202", "name": "Network Security", "shortName": "NS", "branchCode": "CY", "semesterNumber": 4, "isElective": false, "colorHex": 4281887467, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "CY204", "code": "CY204", "name": "System Security", "shortName": "SysSec", "branchCode": "CY", "semesterNumber": 4, "isElective": false, "colorHex": 4293877842, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "CY206", "code": "CY206", "name": "Machine Learning", "shortName": "ML", "branchCode": "CY", "semesterNumber": 4, "isElective": false, "colorHex": 4281379434, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "CY208", "code": "CY208", "name": "Secure Coding", "shortName": "SecCode", "branchCode": "CY", "semesterNumber": 4, "isElective": false, "colorHex": 4286274534, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "CY210", "code": "CY210", "name": "Ethical Hacking", "shortName": "EH", "branchCode": "CY", "semesterNumber": 4, "isElective": false, "colorHex": 4279216780, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT102", "code": "IT102", "name": "Discrete Structures", "shortName": "DS", "branchCode": "IT", "semesterNumber": 2, "isElective": false, "colorHex": 4281887467, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT104", "code": "IT104", "name": "Object Oriented Programming", "shortName": "OOP", "branchCode": "IT", "semesterNumber": 2, "isElective": false, "colorHex": 4279216780, "targetPercentage": 75.0, "credits": 4.0 },
+    { "id": "IT106", "code": "IT106", "name": "Open Source Programming", "shortName": "OSP", "branchCode": "IT", "semesterNumber": 2, "isElective": false, "colorHex": 4281379434, "targetPercentage": 75.0, "credits": 4.0 }
+  ],
+  "ambiguities": [
+    {
+      "id": "AMB-01",
+      "title": "IT302n Lab G2 Faculty Mismatch (Sem VI IT A)",
+      "subjectCode": "IT302n",
+      "sectionKey": "IT_S6_A",
+      "batchGroup": "G2",
+      "description": "Semester-wise PDF lists Bhawna (PHD-BW), while Lab-wise PR LAB PDF lists Dr. Anamika Chauhan + Renu (AC + PHD-RN) for Friday 12:00–14:00.",
+      "sourceA": "Sem Wise PDF p.8: PHD-BW (Bhawna)",
+      "sourceB": "Labwise PDF p.5 (PR LAB, AB3-B07): AC + PHD-RN (Dr. Anamika Chauhan + Renu)",
+      "recommendedResolution": "Confirm exact instructor with Dept. of IT before marking faculty feedback.",
+      "severity": "HIGH"
+    },
+    {
+      "id": "AMB-02",
+      "title": "IT302n Lab G1 Co-Instructor Difference (Sem VI IT A)",
+      "subjectCode": "IT302n",
+      "sectionKey": "IT_S6_A",
+      "batchGroup": "G1",
+      "description": "Semester-wise PDF lists Prof. Kapil Sharma (KS) only, while Lab-wise DSA LAB PDF adds co-instructor Seema (PHD-SEM).",
+      "sourceA": "Sem Wise PDF p.8: KS (Prof. Kapil Sharma)",
+      "sourceB": "Labwise PDF p.4 (DSA LAB, AB3-B05): KS + PHD-SEM (Prof. Kapil Sharma + Seema)",
+      "recommendedResolution": "Both names retained in AttendIQ as co-instructors.",
+      "severity": "INFO"
+    },
+    {
+      "id": "AMB-03",
+      "title": "MG302 Faculty TBA & External Course Label",
+      "subjectCode": "MG302",
+      "sectionKey": "IT_S6_A",
+      "batchGroup": null,
+      "description": "Classroom-wise PDF labels MG302 as 'External course — To Be Announced (TBA)', while Semester-wise PDF names it 'Fundamentals of Management' with TBA instructor.",
+      "sourceA": "ClassRoom wise PDF p.1–2: External course — TBA",
+      "sourceB": "Sem Wise PDF p.7–9: Fundamentals of Management — External instructor (TBA)",
+      "recommendedResolution": "Update faculty name in Subject Details once announced by the department.",
+      "severity": "WARNING"
+    },
+    {
+      "id": "AMB-04",
+      "title": "IT304 (Wed 12–2) & MG302 (Thu 12–2) Cell Span Mismatch",
+      "subjectCode": "IT304",
+      "sectionKey": "IT_S6_A",
+      "batchGroup": null,
+      "description": "Semester-wise PDF visually merges periods V–VI (12:00–14:00) for IT304 Wed & MG302 Thu, whereas Classroom-wise PDFs (AB3-216 & AB3-008) place them only in period V (12:00–13:00).",
+      "sourceA": "Sem Wise PDF p.7–8: 12:00–14:00 merged cell",
+      "sourceB": "ClassRoom wise PDF p.6 (AB3-216) & p.2 (AB3-008): 12:00–13:00 single period",
+      "recommendedResolution": "Defaulted to 12:00–13:00 (matching classroom booking). Confirm if 2-hour block applies.",
+      "severity": "WARNING"
+    },
+    {
+      "id": "AMB-05",
+      "title": "IT304 vs IT304N Duplicate Subject Name",
+      "subjectCode": "IT304N",
+      "sectionKey": "IT_S6_A",
+      "batchGroup": null,
+      "description": "Core subject IT304 and Elective E5 subject IT304N are both titled 'Cyber Forensics'. AttendIQ tracks them separately by subject code.",
+      "sourceA": "Core: IT304 — Prof. Kapil Sharma",
+      "sourceB": "Elective E5: IT304N — Ms. Deepika",
+      "recommendedResolution": "No action needed — kept strictly separated by subject code.",
+      "severity": "INFO"
+    },
+    {
+      "id": "AMB-06",
+      "title": "Session End Date & Official DTU Holidays Not in PDFs",
+      "subjectCode": "SESSION",
+      "sectionKey": "ALL",
+      "batchGroup": null,
+      "description": "PDFs specify effective date 01.01.2027 (V1) for Even Semester 2026-27 but do not list semester end date or holiday calendar.",
+      "sourceA": "PDF Header: w.e.f. 01.01.2027 V1",
+      "sourceB": "Missing: End-semester date & official holiday notifications",
+      "recommendedResolution": "Verify default 2027-01-01 to 2027-05-15 & holidays in Profile / Calendar settings.",
+      "severity": "WARNING"
+    }
+  ],
+  "defaultHolidays": [
+    { "date": "2027-01-26", "title": "Republic Day", "type": "PUBLIC", "note": "National holiday — verify with DTU Academic Calendar" },
+    { "date": "2027-03-08", "title": "Maha Shivaratri", "type": "PUBLIC", "note": "Estimated date — verify with DTU Academic Calendar" },
+    { "date": "2027-03-22", "title": "Holi", "type": "PUBLIC", "note": "Estimated date — verify with DTU Academic Calendar" },
+    { "date": "2027-03-26", "title": "Good Friday", "type": "PUBLIC", "note": "Gazetted holiday — verify with DTU Academic Calendar" },
+    { "date": "2027-04-14", "title": "Dr. B.R. Ambedkar Jayanti", "type": "PUBLIC", "note": "National holiday — verify with DTU Academic Calendar" }
+  ],
+  "slots": [
+    { "id": "IT6A_IT302_MON_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "10:00", "endTime": "12:00", "room": "AB3-007", "facultyCodes": ["SS"], "facultyNames": ["Prof. Seba Susan"], "batchGroup": null, "electiveGroup": null },
+    { "id": "IT6A_IT302_THU_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "14:00", "endTime": "15:00", "room": "AB3-007", "facultyCodes": ["SS"], "facultyNames": ["Prof. Seba Susan"], "batchGroup": null, "electiveGroup": null },
+    { "id": "IT6A_IT302_FRI_P_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "PRACTICAL", "dayOfWeek": 5, "startTime": "12:00", "endTime": "14:00", "room": "DSA LAB (AB3-B05)", "facultyCodes": ["KS", "PHD-SEM"], "facultyNames": ["Prof. Kapil Sharma", "Seema"], "batchGroup": "G1", "electiveGroup": null, "ambiguityFlag": "AMB-02" },
+    { "id": "IT6A_IT302_FRI_P_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "PRACTICAL", "dayOfWeek": 5, "startTime": "12:00", "endTime": "14:00", "room": "PR LAB (AB3-B07)", "facultyCodes": ["PHD-BW", "AC", "PHD-RN"], "facultyNames": ["Bhawna (Sem PDF)", "Dr. Anamika Chauhan + Renu (Lab PDF)"], "batchGroup": "G2", "electiveGroup": null, "ambiguityFlag": "AMB-01" },
+    { "id": "IT6A_IT302_FRI_P_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "PRACTICAL", "dayOfWeek": 5, "startTime": "12:00", "endTime": "14:00", "room": "NIOT LAB (AB3-B15)", "facultyCodes": ["SS"], "facultyNames": ["Prof. Seba Susan"], "batchGroup": "G3", "electiveGroup": null },
+
+    { "id": "IT6A_IT304_MON_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "12:00", "endTime": "13:00", "room": "AB3-215", "facultyCodes": ["PHD-SEM"], "facultyNames": ["Seema"], "batchGroup": "G1", "electiveGroup": null },
+    { "id": "IT6A_IT304_MON_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "14:00", "endTime": "15:00", "room": "AB3-218", "facultyCodes": ["PHD-AK"], "facultyNames": ["Asha Kumari"], "batchGroup": "G3", "electiveGroup": null },
+    { "id": "IT6A_IT304_MON_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "15:00", "endTime": "16:00", "room": "AB3-218", "facultyCodes": ["PHD-SI"], "facultyNames": ["Sunanda Immanni"], "batchGroup": "G2", "electiveGroup": null },
+    { "id": "IT6A_IT304_TUE_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "10:00", "endTime": "11:00", "room": "AB3-216", "facultyCodes": ["KS"], "facultyNames": ["Prof. Kapil Sharma"], "batchGroup": null, "electiveGroup": null },
+    { "id": "IT6A_IT304_WED_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "12:00", "endTime": "13:00", "room": "AB3-216", "facultyCodes": ["KS"], "facultyNames": ["Prof. Kapil Sharma"], "batchGroup": null, "electiveGroup": null, "ambiguityFlag": "AMB-04" },
+    { "id": "IT6A_IT304_THU_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "11:00", "endTime": "12:00", "room": "AB3-216", "facultyCodes": ["KS"], "facultyNames": ["Prof. Kapil Sharma"], "batchGroup": null, "electiveGroup": null },
+
+    { "id": "IT6A_MG302_MON_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "14:00", "endTime": "15:00", "room": "AB3-008", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"], "batchGroup": "G2", "electiveGroup": null, "ambiguityFlag": "AMB-03" },
+    { "id": "IT6A_MG302_MON_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "15:00", "endTime": "16:00", "room": "AB3-215", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"], "batchGroup": "G1", "electiveGroup": null, "ambiguityFlag": "AMB-03" },
+    { "id": "IT6A_MG302_TUE_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "TUTORIAL", "dayOfWeek": 2, "startTime": "11:00", "endTime": "12:00", "room": "AB3-218", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"], "batchGroup": "G3", "electiveGroup": null, "ambiguityFlag": "AMB-03" },
+    { "id": "IT6A_MG302_TUE_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "14:00", "endTime": "16:00", "room": "AB3-008", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"], "batchGroup": null, "electiveGroup": null, "ambiguityFlag": "AMB-03" },
+    { "id": "IT6A_MG302_THU_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "12:00", "endTime": "13:00", "room": "AB3-008", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"], "batchGroup": null, "electiveGroup": null, "ambiguityFlag": "AMB-04" },
+
+    { "id": "IT6A_E1A_IT308_MON_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "08:00", "endTime": "10:00", "room": "AB3-216", "facultyCodes": ["GL"], "facultyNames": ["Mr. Gurbaksh Lal"], "batchGroup": null, "electiveGroup": "E1 A" },
+    { "id": "IT6A_E1A_IT308_WED_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "08:00", "endTime": "09:00", "room": "AB3-216", "facultyCodes": ["GL"], "facultyNames": ["Mr. Gurbaksh Lal"], "batchGroup": null, "electiveGroup": "E1 A" },
+    { "id": "IT6A_E1A_IT308_FRI_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "09:00", "endTime": "10:00", "room": "AB3-008", "facultyCodes": ["PHD-VA"], "facultyNames": ["Vaibhav"], "batchGroup": "G1", "electiveGroup": "E1 A" },
+    { "id": "IT6A_E1A_IT308_FRI_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "09:00", "endTime": "10:00", "room": "AB3-007", "facultyCodes": ["PHD-RS"], "facultyNames": ["Ranu Singh"], "batchGroup": "G2", "electiveGroup": "E1 A" },
+    { "id": "IT6A_E1A_IT308_FRI_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "09:00", "endTime": "10:00", "room": "AB3-216", "facultyCodes": ["PHD-DJ"], "facultyNames": ["Drishti Jain"], "batchGroup": "G3", "electiveGroup": "E1 A" },
+
+    { "id": "IT6A_E1A_IT320_MON_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT320", "subjectName": "Cyber Security", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "09:00", "endTime": "10:00", "room": "AB3-008", "facultyCodes": ["PHD-APS"], "facultyNames": ["Akhand Pratap Singh"], "batchGroup": "G1", "electiveGroup": "E1 A" },
+    { "id": "IT6A_E1A_IT320_MON_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT320", "subjectName": "Cyber Security", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "09:00", "endTime": "10:00", "room": "AB3-007", "facultyCodes": ["PHD-SEM"], "facultyNames": ["Seema"], "batchGroup": "G2", "electiveGroup": "E1 A" },
+    { "id": "IT6A_E1A_IT320_MON_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT320", "subjectName": "Cyber Security", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "09:00", "endTime": "10:00", "room": "AB3-218", "facultyCodes": ["PHD-HA"], "facultyNames": ["Himani Aggarwal"], "batchGroup": "G3", "electiveGroup": "E1 A" },
+    { "id": "IT6A_E1A_IT320_WED_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT320", "subjectName": "Cyber Security", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "08:00", "endTime": "09:00", "room": "AB3-218", "facultyCodes": ["KS"], "facultyNames": ["Prof. Kapil Sharma"], "batchGroup": null, "electiveGroup": "E1 A" },
+    { "id": "IT6A_E1A_IT320_FRI_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT320", "subjectName": "Cyber Security", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "08:00", "endTime": "10:00", "room": "AB3-218", "facultyCodes": ["KS"], "facultyNames": ["Prof. Kapil Sharma"], "batchGroup": null, "electiveGroup": "E1 A" },
+
+    { "id": "IT6A_E1B_IT308_MON_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "08:00", "endTime": "10:00", "room": "AB3-214", "facultyCodes": ["DP"], "facultyNames": ["Ms. Deepika"], "batchGroup": null, "electiveGroup": "E1 B" },
+    { "id": "IT6A_E1B_IT308_WED_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "lectureType": "TUTORIAL", "dayOfWeek": 3, "startTime": "08:00", "endTime": "09:00", "room": "AB3-214", "facultyCodes": ["PHD-PNY"], "facultyNames": ["Pothuraju Naveen Yadav"], "batchGroup": "G2", "electiveGroup": "E1 B" },
+    { "id": "IT6A_E1B_IT308_WED_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "lectureType": "TUTORIAL", "dayOfWeek": 3, "startTime": "08:00", "endTime": "09:00", "room": "AB3-215", "facultyCodes": ["PHD-AK"], "facultyNames": ["Asha Kumari"], "batchGroup": "G3", "electiveGroup": "E1 B" },
+    { "id": "IT6A_E1B_IT308_FRI_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "08:00", "endTime": "09:00", "room": "AB3-216", "facultyCodes": ["PHD-RK"], "facultyNames": ["Ritesh Kumar"], "batchGroup": "G1", "electiveGroup": "E1 B" },
+    { "id": "IT6A_E1B_IT308_FRI_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT308", "subjectName": "Pattern Recognition & Applications", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "09:00", "endTime": "10:00", "room": "AB3-214", "facultyCodes": ["DP"], "facultyNames": ["Ms. Deepika"], "batchGroup": null, "electiveGroup": "E1 B" },
+
+    { "id": "IT6A_E1B_IT320_MON_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT320", "subjectName": "Cyber Security", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "08:00", "endTime": "10:00", "room": "AB3-215", "facultyCodes": ["SB"], "facultyNames": ["Ms. Shikha Bansal"], "batchGroup": null, "electiveGroup": "E1 B" },
+    { "id": "IT6A_E1B_IT320_WED_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT320", "subjectName": "Cyber Security", "lectureType": "TUTORIAL", "dayOfWeek": 3, "startTime": "08:00", "endTime": "09:00", "room": "AB3-008", "facultyCodes": ["PHD-HA"], "facultyNames": ["Himani Aggarwal"], "batchGroup": "G2", "electiveGroup": "E1 B" },
+    { "id": "IT6A_E1B_IT320_WED_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT320", "subjectName": "Cyber Security", "lectureType": "TUTORIAL", "dayOfWeek": 3, "startTime": "08:00", "endTime": "09:00", "room": "AB3-007", "facultyCodes": ["PHD-RS"], "facultyNames": ["Ranu Singh"], "batchGroup": "G3", "electiveGroup": "E1 B" },
+    { "id": "IT6A_E1B_IT320_FRI_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT320", "subjectName": "Cyber Security", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "08:00", "endTime": "09:00", "room": "AB3-214", "facultyCodes": ["PHD-ARJ"], "facultyNames": ["Aditya Raj"], "batchGroup": "G1", "electiveGroup": "E1 B" },
+    { "id": "IT6A_E1B_IT320_FRI_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT320", "subjectName": "Cyber Security", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "09:00", "endTime": "10:00", "room": "AB3-215", "facultyCodes": ["SB"], "facultyNames": ["Ms. Shikha Bansal"], "batchGroup": null, "electiveGroup": "E1 B" },
+
+    { "id": "IT6A_E2_IT322_MON_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT322n", "subjectName": "Computer Vision", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "16:00", "endTime": "18:00", "room": "AB3-214", "facultyCodes": ["ANR"], "facultyNames": ["Dr. Anuradha"], "batchGroup": null, "electiveGroup": "E2" },
+    { "id": "IT6A_E2_IT322_WED_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT322n", "subjectName": "Computer Vision", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "16:00", "endTime": "17:00", "room": "AB3-214", "facultyCodes": ["ANR"], "facultyNames": ["Dr. Anuradha"], "batchGroup": null, "electiveGroup": "E2" },
+    { "id": "IT6A_E2_IT322_FRI_P_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT322n", "subjectName": "Computer Vision", "lectureType": "PRACTICAL", "dayOfWeek": 5, "startTime": "16:00", "endTime": "18:00", "room": "IS LAB (AB3-017)", "facultyCodes": ["VS", "PHD-PNY"], "facultyNames": ["Dr. Varsha Sisaudia", "Pothuraju Naveen Yadav"], "batchGroup": "G1", "electiveGroup": "E2" },
+    { "id": "IT6A_E2_IT322_FRI_P_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT322n", "subjectName": "Computer Vision", "lectureType": "PRACTICAL", "dayOfWeek": 5, "startTime": "16:00", "endTime": "18:00", "room": "DSCA LAB (AB3-006)", "facultyCodes": ["PHD-NS"], "facultyNames": ["Nishant"], "batchGroup": "G2", "electiveGroup": "E2" },
+    { "id": "IT6A_E2_IT322_FRI_P_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT322n", "subjectName": "Computer Vision", "lectureType": "PRACTICAL", "dayOfWeek": 5, "startTime": "16:00", "endTime": "18:00", "room": "ML LAB (AB3-015)", "facultyCodes": ["RG", "PHD-AMM"], "facultyNames": ["Dr. Rahul Gupta", "Amar Manhar"], "batchGroup": "G3", "electiveGroup": "E2" },
+
+    { "id": "IT6A_E2_IT330_MON_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Communication", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "16:00", "endTime": "18:00", "room": "AB3-215", "facultyCodes": ["AC"], "facultyNames": ["Dr. Anamika Chauhan"], "batchGroup": null, "electiveGroup": "E2" },
+    { "id": "IT6A_E2_IT330_FRI_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Communication", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "16:00", "endTime": "17:00", "room": "AB3-215", "facultyCodes": ["AC"], "facultyNames": ["Dr. Anamika Chauhan"], "batchGroup": null, "electiveGroup": "E2" },
+    { "id": "IT6A_E2_IT330_FRI_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Communication", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "17:00", "endTime": "18:00", "room": "AB3-215", "facultyCodes": ["PHD-RK"], "facultyNames": ["Ritesh Kumar"], "batchGroup": "G1", "electiveGroup": "E2" },
+    { "id": "IT6A_E2_IT330_FRI_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Communication", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "17:00", "endTime": "18:00", "room": "AB3-214", "facultyCodes": ["PHD-ARJ"], "facultyNames": ["Aditya Raj"], "batchGroup": "G2", "electiveGroup": "E2" },
+    { "id": "IT6A_E2_IT330_FRI_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Communication", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "17:00", "endTime": "18:00", "room": "AB3-216", "facultyCodes": ["PHD-ITG"], "facultyNames": ["Ishika Tyagi"], "batchGroup": "G3", "electiveGroup": "E2" },
+
+    { "id": "IT6A_E3_IT318_WED_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT318n", "subjectName": "Natural Language Processing", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "14:00", "endTime": "16:00", "room": "AB3-008", "facultyCodes": ["SS"], "facultyNames": ["Prof. Seba Susan"], "batchGroup": null, "electiveGroup": "E3" },
+    { "id": "IT6A_E3_IT318_THU_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT318n", "subjectName": "Natural Language Processing", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "15:00", "endTime": "16:00", "room": "AB3-008", "facultyCodes": ["SS"], "facultyNames": ["Prof. Seba Susan"], "batchGroup": null, "electiveGroup": "E3" },
+    { "id": "IT6A_E3_IT318_FRI_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT318n", "subjectName": "Natural Language Processing", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "14:00", "endTime": "15:00", "room": "AB3-216", "facultyCodes": ["PHD-PNY"], "facultyNames": ["Pothuraju Naveen Yadav"], "batchGroup": "G1", "electiveGroup": "E3" },
+    { "id": "IT6A_E3_IT318_FRI_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT318n", "subjectName": "Natural Language Processing", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "15:00", "endTime": "16:00", "room": "AB3-218", "facultyCodes": ["PHD-KPS"], "facultyNames": ["Kshitij Prakash Srivastava"], "batchGroup": "G2", "electiveGroup": "E3" },
+    { "id": "IT6A_E3_IT318_FRI_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT318n", "subjectName": "Natural Language Processing", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "15:00", "endTime": "16:00", "room": "AB3-216", "facultyCodes": ["PHD-ARJ"], "facultyNames": ["Aditya Raj"], "batchGroup": "G3", "electiveGroup": "E3" },
+
+    { "id": "IT6A_E4_IT310_WED_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT310n", "subjectName": "Secure Coding", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "10:00", "endTime": "12:00", "room": "AB3-216", "facultyCodes": ["AT"], "facultyNames": ["Dr. Anita Thakur"], "batchGroup": null, "electiveGroup": "E4" },
+    { "id": "IT6A_E4_IT310_FRI_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT310n", "subjectName": "Secure Coding", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "10:00", "endTime": "11:00", "room": "AB3-216", "facultyCodes": ["AT"], "facultyNames": ["Dr. Anita Thakur"], "batchGroup": null, "electiveGroup": "E4" },
+    { "id": "IT6A_E4_IT310_FRI_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT310n", "subjectName": "Secure Coding", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "11:00", "endTime": "12:00", "room": "AB3-008", "facultyCodes": ["PHD-VRA"], "facultyNames": ["V Ravi"], "batchGroup": "G1", "electiveGroup": "E4" },
+    { "id": "IT6A_E4_IT310_FRI_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT310n", "subjectName": "Secure Coding", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "11:00", "endTime": "12:00", "room": "AB3-214", "facultyCodes": ["PHD-HA"], "facultyNames": ["Himani Aggarwal"], "batchGroup": "G2", "electiveGroup": "E4" },
+    { "id": "IT6A_E4_IT310_FRI_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT310n", "subjectName": "Secure Coding", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "11:00", "endTime": "12:00", "room": "AB3-218", "facultyCodes": ["PHD-DJ"], "facultyNames": ["Drishti Jain"], "batchGroup": "G3", "electiveGroup": "E4" },
+
+    { "id": "IT6A_E4A_IT326_WED_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT326", "subjectName": "Software Testing", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "10:00", "endTime": "12:00", "room": "AB3-218", "facultyCodes": ["SK"], "facultyNames": ["Mr. Md. Shahbaz Khan"], "batchGroup": null, "electiveGroup": "E4 A" },
+    { "id": "IT6A_E4A_IT326_THU_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT326", "subjectName": "Software Testing", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "10:00", "endTime": "11:00", "room": "AB3-218", "facultyCodes": ["PHD-PRS"], "facultyNames": ["Preeti Singh"], "batchGroup": "G1", "electiveGroup": "E4 A" },
+    { "id": "IT6A_E4A_IT326_THU_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT326", "subjectName": "Software Testing", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "10:00", "endTime": "11:00", "room": "AB3-216", "facultyCodes": ["PHD-DK"], "facultyNames": ["Devika Karki"], "batchGroup": "G2", "electiveGroup": "E4 A" },
+    { "id": "IT6A_E4A_IT326_THU_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT326", "subjectName": "Software Testing", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "10:00", "endTime": "11:00", "room": "AB3-214", "facultyCodes": ["PHD-SAT"], "facultyNames": ["Sanjana Tomer"], "batchGroup": "G3", "electiveGroup": "E4 A" },
+    { "id": "IT6A_E4A_IT326_FRI_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT326", "subjectName": "Software Testing", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "10:00", "endTime": "11:00", "room": "AB3-218", "facultyCodes": ["SK"], "facultyNames": ["Mr. Md. Shahbaz Khan"], "batchGroup": null, "electiveGroup": "E4 A" },
+
+    { "id": "IT6A_E4B_IT326_WED_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT326", "subjectName": "Software Testing", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "10:00", "endTime": "12:00", "room": "AB3-214", "facultyCodes": ["MA"], "facultyNames": ["Ms. Muskan Agarwal"], "batchGroup": null, "electiveGroup": "E4 B" },
+    { "id": "IT6A_E4B_IT326_THU_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT326", "subjectName": "Software Testing", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "10:00", "endTime": "11:00", "room": "OOPS LAB (AB3-806)", "facultyCodes": ["PHD-VRA"], "facultyNames": ["V Ravi"], "batchGroup": "G1", "electiveGroup": "E4 B" },
+    { "id": "IT6A_E4B_IT326_THU_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT326", "subjectName": "Software Testing", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "10:00", "endTime": "11:00", "room": "OS LAB (AB3-B17)", "facultyCodes": ["PHD-MRPS"], "facultyNames": ["Muhammed Raihan P. S."], "batchGroup": "G2", "electiveGroup": "E4 B" },
+    { "id": "IT6A_E4B_IT326_FRI_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT326", "subjectName": "Software Testing", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "10:00", "endTime": "11:00", "room": "AB3-214", "facultyCodes": ["MA"], "facultyNames": ["Ms. Muskan Agarwal"], "batchGroup": null, "electiveGroup": "E4 B" },
+    { "id": "IT6A_E4B_IT326_FRI_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT326", "subjectName": "Software Testing", "lectureType": "TUTORIAL", "dayOfWeek": 5, "startTime": "11:00", "endTime": "12:00", "room": "OOPS LAB (AB3-806)", "facultyCodes": ["PHD-HV"], "facultyNames": ["Himanshu Verma"], "batchGroup": "G3", "electiveGroup": "E4 B" },
+
+    { "id": "IT6A_E5_IT304N_TUE_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT304N", "subjectName": "Cyber Forensics (Elective)", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "08:00", "endTime": "10:00", "room": "AB3-216", "facultyCodes": ["DP"], "facultyNames": ["Ms. Deepika"], "batchGroup": null, "electiveGroup": "E5", "ambiguityFlag": "AMB-05" },
+    { "id": "IT6A_E5_IT304N_WED_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT304N", "subjectName": "Cyber Forensics (Elective)", "lectureType": "TUTORIAL", "dayOfWeek": 3, "startTime": "09:00", "endTime": "10:00", "room": "AB3-218", "facultyCodes": ["PHD-PSG"], "facultyNames": ["Prateek Singh Gurjar"], "batchGroup": "G2", "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT304N_THU_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT304N", "subjectName": "Cyber Forensics (Elective)", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "08:00", "endTime": "09:00", "room": "AB3-007", "facultyCodes": ["PHD-DJ"], "facultyNames": ["Drishti Jain"], "batchGroup": "G1", "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT304N_THU_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT304N", "subjectName": "Cyber Forensics (Elective)", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "08:00", "endTime": "09:00", "room": "AB3-008", "facultyCodes": ["PHD-VRA"], "facultyNames": ["V Ravi"], "batchGroup": "G3", "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT304N_THU_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT304N", "subjectName": "Cyber Forensics (Elective)", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "09:00", "endTime": "10:00", "room": "AB3-216", "facultyCodes": ["DP"], "facultyNames": ["Ms. Deepika"], "batchGroup": null, "electiveGroup": "E5" },
+
+    { "id": "IT6A_E5_IT328_TUE_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT328n", "subjectName": "Competitive Programming", "lectureType": "TUTORIAL", "dayOfWeek": 2, "startTime": "08:00", "endTime": "09:00", "room": "AB3-007", "facultyCodes": ["PHD-APS"], "facultyNames": ["Akhand Pratap Singh"], "batchGroup": "G3", "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT328_TUE_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT328n", "subjectName": "Competitive Programming", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "09:00", "endTime": "10:00", "room": "AB3-218", "facultyCodes": ["GL"], "facultyNames": ["Mr. Gurbaksh Lal"], "batchGroup": null, "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT328_WED_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT328n", "subjectName": "Competitive Programming", "lectureType": "TUTORIAL", "dayOfWeek": 3, "startTime": "09:00", "endTime": "10:00", "room": "AB3-214", "facultyCodes": ["PHD-HS"], "facultyNames": ["Harsh Sinha"], "batchGroup": "G1", "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT328_WED_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT328n", "subjectName": "Competitive Programming", "lectureType": "TUTORIAL", "dayOfWeek": 3, "startTime": "09:00", "endTime": "10:00", "room": "AB3-216", "facultyCodes": ["PHD-APS"], "facultyNames": ["Akhand Pratap Singh"], "batchGroup": "G2", "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT328_THU_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT328n", "subjectName": "Competitive Programming", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "08:00", "endTime": "10:00", "room": "AB3-218", "facultyCodes": ["GL"], "facultyNames": ["Mr. Gurbaksh Lal"], "batchGroup": null, "electiveGroup": "E5" },
+
+    { "id": "IT6A_E5_IT332_TUE_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT332n", "subjectName": "Intelligent IoT", "lectureType": "TUTORIAL", "dayOfWeek": 2, "startTime": "08:00", "endTime": "09:00", "room": "AB3-215", "facultyCodes": ["PHD-HS"], "facultyNames": ["Harsh Sinha"], "batchGroup": "G1", "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT332_TUE_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT332n", "subjectName": "Intelligent IoT", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "09:00", "endTime": "10:00", "room": "AB3-215", "facultyCodes": ["AC"], "facultyNames": ["Dr. Anamika Chauhan"], "batchGroup": null, "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT332_WED_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT332n", "subjectName": "Intelligent IoT", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "09:00", "endTime": "10:00", "room": "AB3-215", "facultyCodes": ["AC"], "facultyNames": ["Dr. Anamika Chauhan"], "batchGroup": null, "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT332_THU_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT332n", "subjectName": "Intelligent IoT", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "08:00", "endTime": "09:00", "room": "AB3-216", "facultyCodes": ["PHD-HA"], "facultyNames": ["Himani Aggarwal"], "batchGroup": "G2", "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT332_THU_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT332n", "subjectName": "Intelligent IoT", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "08:00", "endTime": "09:00", "room": "AB3-214", "facultyCodes": ["PHD-ARJ"], "facultyNames": ["Aditya Raj"], "batchGroup": "G3", "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT332_THU_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT332n", "subjectName": "Intelligent IoT", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "09:00", "endTime": "10:00", "room": "AB3-215", "facultyCodes": ["AC"], "facultyNames": ["Dr. Anamika Chauhan"], "batchGroup": null, "electiveGroup": "E5" },
+
+    { "id": "IT6A_E5_IT414_TUE_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT414", "subjectName": "Semantic Web & Web Mining", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "08:00", "endTime": "10:00", "room": "AB3-214", "facultyCodes": ["SB"], "facultyNames": ["Ms. Shikha Bansal"], "batchGroup": null, "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT414_WED_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT414", "subjectName": "Semantic Web & Web Mining", "lectureType": "TUTORIAL", "dayOfWeek": 3, "startTime": "09:00", "endTime": "10:00", "room": "AB3-008", "facultyCodes": ["PHD-AA"], "facultyNames": ["Aditi Arya"], "batchGroup": "G1", "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT414_WED_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT414", "subjectName": "Semantic Web & Web Mining", "lectureType": "TUTORIAL", "dayOfWeek": 3, "startTime": "09:00", "endTime": "10:00", "room": "AB3-007", "facultyCodes": ["PHD-KJ"], "facultyNames": ["Khushi Jindal"], "batchGroup": "G2", "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT414_THU_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT414", "subjectName": "Semantic Web & Web Mining", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "08:00", "endTime": "09:00", "room": "AB3-215", "facultyCodes": ["PHD-APS"], "facultyNames": ["Akhand Pratap Singh"], "batchGroup": "G3", "electiveGroup": "E5" },
+    { "id": "IT6A_E5_IT414_THU_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT414", "subjectName": "Semantic Web & Web Mining", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "09:00", "endTime": "10:00", "room": "AB3-214", "facultyCodes": ["SB"], "facultyNames": ["Ms. Shikha Bansal"], "batchGroup": null, "electiveGroup": "E5" },
+
+    { "id": "IT6A_E6_IT330_TUE_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Communication", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "16:00", "endTime": "18:00", "room": "AB3-215", "facultyCodes": ["AC"], "facultyNames": ["Dr. Anamika Chauhan"], "batchGroup": null, "electiveGroup": "E6" },
+    { "id": "IT6A_E6_IT330_THU_L", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Communication", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "16:00", "endTime": "17:00", "room": "AB3-215", "facultyCodes": ["AC"], "facultyNames": ["Dr. Anamika Chauhan"], "batchGroup": null, "electiveGroup": "E6" },
+    { "id": "IT6A_E6_IT330_THU_T_G1", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Communication", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "17:00", "endTime": "18:00", "room": "AB3-216", "facultyCodes": ["PHD-RN"], "facultyNames": ["Renu"], "batchGroup": "G1", "electiveGroup": "E6" },
+    { "id": "IT6A_E6_IT330_THU_T_G2", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Communication", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "17:00", "endTime": "18:00", "room": "AB3-214", "facultyCodes": ["PHD-RS"], "facultyNames": ["Ranu Singh"], "batchGroup": "G2", "electiveGroup": "E6" },
+    { "id": "IT6A_E6_IT330_THU_T_G3", "sectionKey": "IT_S6_A", "branchCode": "IT", "semesterNumber": 6, "sectionName": "A", "subjectCode": "IT330n", "subjectName": "Ubiquitous Sensing, Computing & Communication", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "17:00", "endTime": "18:00", "room": "AB3-008", "facultyCodes": ["PHD-TB"], "facultyNames": ["Tameshwari Bande"], "batchGroup": "G3", "electiveGroup": "E6" },
+
+    { "id": "IT6B_IT304_MON_L", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "10:00", "endTime": "12:00", "room": "AB3-008", "facultyCodes": ["KS"], "facultyNames": ["Prof. Kapil Sharma"] },
+    { "id": "IT6B_MG302_MON_L", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "12:00", "endTime": "13:00", "room": "AB3-214", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"] },
+    { "id": "IT6B_MG302_MON_T_G1", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "14:00", "endTime": "15:00", "room": "AB3-007", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"], "batchGroup": "G1" },
+    { "id": "IT6B_MG302_MON_T_G2", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "15:00", "endTime": "16:00", "room": "AB3-007", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"], "batchGroup": "G2" },
+    { "id": "IT6B_IT304_TUE_T_G1", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "TUTORIAL", "dayOfWeek": 2, "startTime": "10:00", "endTime": "11:00", "room": "AB3-214", "facultyCodes": ["PHD-SEM"], "facultyNames": ["Seema"], "batchGroup": "G1" },
+    { "id": "IT6B_MG302_TUE_T_G3", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "TUTORIAL", "dayOfWeek": 2, "startTime": "10:00", "endTime": "11:00", "room": "OOPS LAB (AB3-806)", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"], "batchGroup": "G3" },
+    { "id": "IT6B_IT304_TUE_L", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "11:00", "endTime": "12:00", "room": "AB3-008", "facultyCodes": ["KS"], "facultyNames": ["Prof. Kapil Sharma"] },
+    { "id": "IT6B_IT304_TUE_T_G2", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "TUTORIAL", "dayOfWeek": 2, "startTime": "12:00", "endTime": "13:00", "room": "OOPS LAB (AB3-806)", "facultyCodes": ["PHD-SH"], "facultyNames": ["Shankar"], "batchGroup": "G2" },
+    { "id": "IT6B_IT304_TUE_T_G3", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "TUTORIAL", "dayOfWeek": 2, "startTime": "12:00", "endTime": "13:00", "room": "OS LAB (AB3-B17)", "facultyCodes": ["PHD-SEM"], "facultyNames": ["Seema"], "batchGroup": "G3" },
+    { "id": "IT6B_IT302_TUE_L", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "14:00", "endTime": "16:00", "room": "AB3-007", "facultyCodes": ["SS"], "facultyNames": ["Prof. Seba Susan"] },
+    { "id": "IT6B_IT302_WED_L", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "12:00", "endTime": "13:00", "room": "AB3-007", "facultyCodes": ["SS"], "facultyNames": ["Prof. Seba Susan"] },
+    { "id": "IT6B_IT302_THU_P_G1", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "PRACTICAL", "dayOfWeek": 4, "startTime": "11:00", "endTime": "13:00", "room": "PR LAB (AB3-B07)", "facultyCodes": ["PHD-BW"], "facultyNames": ["Bhawna"], "batchGroup": "G1" },
+    { "id": "IT6B_IT302_THU_P_G2", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "PRACTICAL", "dayOfWeek": 4, "startTime": "11:00", "endTime": "13:00", "room": "NIOT LAB (AB3-B15)", "facultyCodes": ["SS"], "facultyNames": ["Prof. Seba Susan"], "batchGroup": "G2" },
+    { "id": "IT6B_IT302_THU_P_G3", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "PRACTICAL", "dayOfWeek": 4, "startTime": "11:00", "endTime": "13:00", "room": "DSA LAB (AB3-B05)", "facultyCodes": ["PHD-DK"], "facultyNames": ["Devika Karki"], "batchGroup": "G3" },
+    { "id": "IT6B_MG302_THU_L", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "14:00", "endTime": "15:00", "room": "AB3-214", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"] },
+    { "id": "IT6B_MG302_FRI_L", "sectionKey": "IT_S6_B", "branchCode": "IT", "semesterNumber": 6, "sectionName": "B", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "12:00", "endTime": "13:00", "room": "AB3-214", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"] },
+
+    { "id": "IT6C_IT302_MON_L", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "11:00", "endTime": "12:00", "room": "AB3-218", "facultyCodes": ["MA"], "facultyNames": ["Ms. Muskan Agarwal"] },
+    { "id": "IT6C_MG302_MON_T_G2", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "12:00", "endTime": "13:00", "room": "OOPS LAB (AB3-806)", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"], "batchGroup": "G2" },
+    { "id": "IT6C_MG302_MON_L", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "14:00", "endTime": "16:00", "room": "AB3-214", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"] },
+    { "id": "IT6C_IT302_TUE_P_G1", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "PRACTICAL", "dayOfWeek": 2, "startTime": "10:00", "endTime": "12:00", "room": "DSA LAB (AB3-B05)", "facultyCodes": ["SS"], "facultyNames": ["Prof. Seba Susan"], "batchGroup": "G1" },
+    { "id": "IT6C_IT302_TUE_P_G2", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "PRACTICAL", "dayOfWeek": 2, "startTime": "10:00", "endTime": "12:00", "room": "NIOT LAB (AB3-B15)", "facultyCodes": ["RA", "PHD-SAT"], "facultyNames": ["Dr. Ritu Agarwal", "Sanjana Tomer"], "batchGroup": "G2" },
+    { "id": "IT6C_IT302_TUE_P_G3", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "PRACTICAL", "dayOfWeek": 2, "startTime": "10:00", "endTime": "12:00", "room": "PR LAB (AB3-B07)", "facultyCodes": ["PHD-DK"], "facultyNames": ["Devika Karki"], "batchGroup": "G3" },
+    { "id": "IT6C_MG302_TUE_L", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "12:00", "endTime": "13:00", "room": "AB3-214", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"] },
+    { "id": "IT6C_IT302_TUE_L", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "IT302n", "subjectName": "Data Engineering & Analytics", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "14:00", "endTime": "16:00", "room": "AB3-218", "facultyCodes": ["MA"], "facultyNames": ["Ms. Muskan Agarwal"] },
+    { "id": "IT6C_IT304_WED_T_G1", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "TUTORIAL", "dayOfWeek": 3, "startTime": "12:00", "endTime": "13:00", "room": "AB3-218", "facultyCodes": ["PHD-NGN"], "facultyNames": ["Nanda Gopal Naskar"], "batchGroup": "G1" },
+    { "id": "IT6C_IT304_WED_T_G3", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "TUTORIAL", "dayOfWeek": 3, "startTime": "12:00", "endTime": "13:00", "room": "AB3-214", "facultyCodes": ["PHD-SAT"], "facultyNames": ["Sanjana Tomer"], "batchGroup": "G3" },
+    { "id": "IT6C_IT304_THU_L", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "12:00", "endTime": "13:00", "room": "AB3-007", "facultyCodes": ["RA"], "facultyNames": ["Dr. Ritu Agarwal"] },
+    { "id": "IT6C_IT304_THU_T_G2", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "14:00", "endTime": "15:00", "room": "OS LAB (AB3-B17)", "facultyCodes": ["PHD-PRS"], "facultyNames": ["Preeti Singh"], "batchGroup": "G2" },
+    { "id": "IT6C_MG302_THU_T_G1", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "14:00", "endTime": "15:00", "room": "OOPS LAB (AB3-806)", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"], "batchGroup": "G1" },
+    { "id": "IT6C_MG302_THU_T_G3", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "MG302", "subjectName": "Fundamentals of Management", "lectureType": "TUTORIAL", "dayOfWeek": 4, "startTime": "14:00", "endTime": "15:00", "room": "AB3-218", "facultyCodes": ["TBA"], "facultyNames": ["External instructor (TBA)"], "batchGroup": "G3" },
+    { "id": "IT6C_IT304_FRI_L", "sectionKey": "IT_S6_C", "branchCode": "IT", "semesterNumber": 6, "sectionName": "C", "subjectCode": "IT304", "subjectName": "Cyber Forensics", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "12:00", "endTime": "13:00", "room": "AB3-007", "facultyCodes": ["RA"], "facultyNames": ["Dr. Ritu Agarwal"] },
+
+    { "id": "IT4A_IT202_MON_P_G1", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT202n", "subjectName": "Software Engineering", "lectureType": "PRACTICAL", "dayOfWeek": 1, "startTime": "08:00", "endTime": "10:00", "room": "NIOT LAB (AB3-B15)", "facultyCodes": ["PHD-KPS"], "facultyNames": ["Kshitij Prakash Srivastava"], "batchGroup": "G1" },
+    { "id": "IT4A_IT202_MON_P_G2", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT202n", "subjectName": "Software Engineering", "lectureType": "PRACTICAL", "dayOfWeek": 1, "startTime": "08:00", "endTime": "10:00", "room": "IS LAB (AB3-017)", "facultyCodes": ["PHD-NS"], "facultyNames": ["Nishant"], "batchGroup": "G2" },
+    { "id": "IT4A_IT202_MON_P_G3", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT202n", "subjectName": "Software Engineering", "lectureType": "PRACTICAL", "dayOfWeek": 1, "startTime": "08:00", "endTime": "10:00", "room": "ML LAB (AB3-015)", "facultyCodes": ["PHD-NGN"], "facultyNames": ["Nanda Gopal Naskar"], "batchGroup": "G3" },
+    { "id": "IT4A_IT202_MON_L", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT202n", "subjectName": "Software Engineering", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "10:00", "endTime": "11:00", "room": "AB3-216", "facultyCodes": ["SK"], "facultyNames": ["Mr. Md. Shahbaz Khan"] },
+    { "id": "IT4A_IT204_MON_L", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT204n", "subjectName": "Operating Systems", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "11:00", "endTime": "12:00", "room": "AB3-216", "facultyCodes": ["VR"], "facultyNames": ["Prof. Virender Ranga"] },
+    { "id": "IT4A_IT208_MON_L", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT208n", "subjectName": "Algorithm Analysis & Design", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "12:00", "endTime": "13:00", "room": "AB3-007", "facultyCodes": ["RA"], "facultyNames": ["Dr. Ritu Agarwal"] },
+    { "id": "IT4A_IT210_MON_P_G1", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT210n", "subjectName": "Machine Learning", "lectureType": "PRACTICAL", "dayOfWeek": 1, "startTime": "14:00", "endTime": "16:00", "room": "ML LAB (AB3-015)", "facultyCodes": ["DKV"], "facultyNames": ["Prof. Dinesh Kumar Vishwakarma"], "batchGroup": "G1" },
+    { "id": "IT4A_IT210_MON_P_G2", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT210n", "subjectName": "Machine Learning", "lectureType": "PRACTICAL", "dayOfWeek": 1, "startTime": "14:00", "endTime": "16:00", "room": "NIOT LAB (AB3-B15)", "facultyCodes": ["RA"], "facultyNames": ["Dr. Ritu Agarwal"], "batchGroup": "G2" },
+    { "id": "IT4A_IT210_MON_P_G3", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT210n", "subjectName": "Machine Learning", "lectureType": "PRACTICAL", "dayOfWeek": 1, "startTime": "14:00", "endTime": "16:00", "room": "PR LAB (AB3-B07)", "facultyCodes": ["VR"], "facultyNames": ["Prof. Virender Ranga"], "batchGroup": "G3" },
+    { "id": "IT4A_IT206_TUE_L", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT206n", "subjectName": "Database Management Systems", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "10:00", "endTime": "11:00", "room": "AB3-218", "facultyCodes": ["VS"], "facultyNames": ["Dr. Varsha Sisaudia"] },
+    { "id": "IT4A_IT208_TUE_T_G1", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT208n", "subjectName": "Algorithm Analysis & Design", "lectureType": "TUTORIAL", "dayOfWeek": 2, "startTime": "11:00", "endTime": "12:00", "room": "AB3-214", "facultyCodes": ["PHD-TB"], "facultyNames": ["Tameshwari Bande"], "batchGroup": "G1" },
+    { "id": "IT4A_IT204_TUE_L", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT204n", "subjectName": "Operating Systems", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "12:00", "endTime": "13:00", "room": "AB3-008", "facultyCodes": ["VR"], "facultyNames": ["Prof. Virender Ranga"] },
+    { "id": "IT4A_IT208_TUE_T_G2", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT208n", "subjectName": "Algorithm Analysis & Design", "lectureType": "TUTORIAL", "dayOfWeek": 2, "startTime": "15:00", "endTime": "16:00", "room": "AB3-216", "facultyCodes": ["PHD-LL"], "facultyNames": ["Lalita Luthra"], "batchGroup": "G2" },
+    { "id": "IT4A_IT208_TUE_T_G3", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT208n", "subjectName": "Algorithm Analysis & Design", "lectureType": "TUTORIAL", "dayOfWeek": 2, "startTime": "15:00", "endTime": "16:00", "room": "AB3-214", "facultyCodes": ["PHD-SAT"], "facultyNames": ["Sanjana Tomer"], "batchGroup": "G3" },
+    { "id": "IT4A_IT206_WED_P_G1", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT206n", "subjectName": "Database Management Systems", "lectureType": "PRACTICAL", "dayOfWeek": 3, "startTime": "09:00", "endTime": "11:00", "room": "NIOT LAB (AB3-B15)", "facultyCodes": ["PHD-BW"], "facultyNames": ["Bhawna"], "batchGroup": "G1" },
+    { "id": "IT4A_IT206_WED_P_G2", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT206n", "subjectName": "Database Management Systems", "lectureType": "PRACTICAL", "dayOfWeek": 3, "startTime": "09:00", "endTime": "11:00", "room": "DSA LAB (AB3-B05)", "facultyCodes": ["PHD-LL"], "facultyNames": ["Lalita Luthra"], "batchGroup": "G2" },
+    { "id": "IT4A_IT206_WED_P_G3", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT206n", "subjectName": "Database Management Systems", "lectureType": "PRACTICAL", "dayOfWeek": 3, "startTime": "09:00", "endTime": "11:00", "room": "PR LAB (AB3-B07)", "facultyCodes": ["PHD-RKJ"], "facultyNames": ["Renu Kumari Jha"], "batchGroup": "G3" },
+    { "id": "IT4A_IT204_WED_L", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT204n", "subjectName": "Operating Systems", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "12:00", "endTime": "13:00", "room": "AB3-008", "facultyCodes": ["VR"], "facultyNames": ["Prof. Virender Ranga"] },
+    { "id": "IT4A_IT208_WED_L", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT208n", "subjectName": "Algorithm Analysis & Design", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "14:00", "endTime": "16:00", "room": "AB3-007", "facultyCodes": ["RA"], "facultyNames": ["Dr. Ritu Agarwal"] },
+    { "id": "IT4A_IT210_THU_L", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT210n", "subjectName": "Machine Learning", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "10:00", "endTime": "11:00", "room": "AB3-007", "facultyCodes": ["DKV"], "facultyNames": ["Prof. Dinesh Kumar Vishwakarma"] },
+    { "id": "IT4A_IT206_THU_L", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT206n", "subjectName": "Database Management Systems", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "11:00", "endTime": "13:00", "room": "AB3-218", "facultyCodes": ["VS"], "facultyNames": ["Dr. Varsha Sisaudia"] },
+    { "id": "IT4A_IT202_THU_L", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT202n", "subjectName": "Software Engineering", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "14:00", "endTime": "15:00", "room": "AB3-216", "facultyCodes": ["SK"], "facultyNames": ["Mr. Md. Shahbaz Khan"] },
+    { "id": "IT4A_IT204_FRI_P_G1", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT204n", "subjectName": "Operating Systems", "lectureType": "PRACTICAL", "dayOfWeek": 5, "startTime": "08:00", "endTime": "10:00", "room": "DSCA LAB (AB3-006)", "facultyCodes": ["PHD-PRM"], "facultyNames": ["Prakhar Mishra"], "batchGroup": "G1" },
+    { "id": "IT4A_IT204_FRI_P_G2", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT204n", "subjectName": "Operating Systems", "lectureType": "PRACTICAL", "dayOfWeek": 5, "startTime": "08:00", "endTime": "10:00", "room": "ML LAB (AB3-015)", "facultyCodes": ["PHD-NGN"], "facultyNames": ["Nanda Gopal Naskar"], "batchGroup": "G2" },
+    { "id": "IT4A_IT204_FRI_P_G3", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT204n", "subjectName": "Operating Systems", "lectureType": "PRACTICAL", "dayOfWeek": 5, "startTime": "08:00", "endTime": "10:00", "room": "IS LAB (AB3-017)", "facultyCodes": ["PHD-KPS"], "facultyNames": ["Kshitij Prakash Srivastava"], "batchGroup": "G3" },
+    { "id": "IT4A_IT210_FRI_L", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT210n", "subjectName": "Machine Learning", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "10:00", "endTime": "12:00", "room": "AB3-007", "facultyCodes": ["DKV"], "facultyNames": ["Prof. Dinesh Kumar Vishwakarma"] },
+    { "id": "IT4A_IT202_FRI_L", "sectionKey": "IT_S4_A", "branchCode": "IT", "semesterNumber": 4, "sectionName": "A", "subjectCode": "IT202n", "subjectName": "Software Engineering", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "12:00", "endTime": "13:00", "room": "AB3-008", "facultyCodes": ["SK"], "facultyNames": ["Mr. Md. Shahbaz Khan"] },
+
+    { "id": "IT4B_IT202_MON_L", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT202n", "subjectName": "Software Engineering", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "10:00", "endTime": "12:00", "room": "AB3-214", "facultyCodes": ["AKP"], "facultyNames": ["Aman Kumar Pandey"] },
+    { "id": "IT4B_IT204_MON_L", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT204n", "subjectName": "Operating Systems", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "12:00", "endTime": "13:00", "room": "AB3-008", "facultyCodes": ["VR"], "facultyNames": ["Prof. Virender Ranga"] },
+    { "id": "IT4B_IT210_MON_L", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT210n", "subjectName": "Machine Learning", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "14:00", "endTime": "16:00", "room": "AB3-216", "facultyCodes": ["AP"], "facultyNames": ["Mr. Ashutosh Pandey"] },
+    { "id": "IT4B_IT210_TUE_L", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT210n", "subjectName": "Machine Learning", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "10:00", "endTime": "11:00", "room": "AB3-008", "facultyCodes": ["AP"], "facultyNames": ["Mr. Ashutosh Pandey"] },
+    { "id": "IT4B_IT204_TUE_L", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT204n", "subjectName": "Operating Systems", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "11:00", "endTime": "12:00", "room": "AB3-216", "facultyCodes": ["VR"], "facultyNames": ["Prof. Virender Ranga"] },
+    { "id": "IT4B_IT208_TUE_T_G1", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT208n", "subjectName": "Algorithm Analysis & Design", "lectureType": "TUTORIAL", "dayOfWeek": 2, "startTime": "12:00", "endTime": "13:00", "room": "AB3-216", "facultyCodes": ["PHD-AK"], "facultyNames": ["Asha Kumari"], "batchGroup": "G1" },
+    { "id": "IT4B_IT208_TUE_T_G2", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT208n", "subjectName": "Algorithm Analysis & Design", "lectureType": "TUTORIAL", "dayOfWeek": 2, "startTime": "12:00", "endTime": "13:00", "room": "AB3-007", "facultyCodes": ["PHD-NS"], "facultyNames": ["Nishant"], "batchGroup": "G2" },
+    { "id": "IT4B_IT204_TUE_P_G1", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT204n", "subjectName": "Operating Systems", "lectureType": "PRACTICAL", "dayOfWeek": 2, "startTime": "14:00", "endTime": "16:00", "room": "DSA LAB (AB3-B05)", "facultyCodes": ["PHD-AS"], "facultyNames": ["Abhirupa Sen"], "batchGroup": "G1" },
+    { "id": "IT4B_IT204_TUE_P_G2", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT204n", "subjectName": "Operating Systems", "lectureType": "PRACTICAL", "dayOfWeek": 2, "startTime": "14:00", "endTime": "16:00", "room": "OS LAB (AB3-B17)", "facultyCodes": ["VR"], "facultyNames": ["Prof. Virender Ranga"], "batchGroup": "G2" },
+    { "id": "IT4B_IT204_TUE_P_G3", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT204n", "subjectName": "Operating Systems", "lectureType": "PRACTICAL", "dayOfWeek": 2, "startTime": "14:00", "endTime": "16:00", "room": "PR LAB (AB3-B07)", "facultyCodes": ["RA"], "facultyNames": ["Dr. Ritu Agarwal"], "batchGroup": "G3" },
+    { "id": "IT4B_IT206_TUE_P_G1", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT206n", "subjectName": "Database Management Systems", "lectureType": "PRACTICAL", "dayOfWeek": 2, "startTime": "16:00", "endTime": "18:00", "room": "ML LAB (AB3-015)", "facultyCodes": ["BV"], "facultyNames": ["Dr. Bindu Verma"], "batchGroup": "G1" },
+    { "id": "IT4B_IT208_WED_L", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT208n", "subjectName": "Algorithm Analysis & Design", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "10:00", "endTime": "12:00", "room": "AB3-008", "facultyCodes": ["BV"], "facultyNames": ["Dr. Bindu Verma"] },
+    { "id": "IT4B_IT210_WED_P_G1", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT210n", "subjectName": "Machine Learning", "lectureType": "PRACTICAL", "dayOfWeek": 3, "startTime": "12:00", "endTime": "14:00", "room": "ML LAB (AB3-015)", "facultyCodes": ["DKV"], "facultyNames": ["Prof. Dinesh Kumar Vishwakarma"], "batchGroup": "G1" },
+    { "id": "IT4B_IT206_THU_L", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT206n", "subjectName": "Database Management Systems", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "14:00", "endTime": "16:00", "room": "AB3-215", "facultyCodes": ["VS"], "facultyNames": ["Dr. Varsha Sisaudia"] },
+    { "id": "IT4B_IT206_FRI_L", "sectionKey": "IT_S4_B", "branchCode": "IT", "semesterNumber": 4, "sectionName": "B", "subjectCode": "IT206n", "subjectName": "Database Management Systems", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "11:00", "endTime": "13:00", "room": "AB3-216", "facultyCodes": ["VS"], "facultyNames": ["Dr. Varsha Sisaudia"] },
+
+    { "id": "CY4_CY202_MON_P_G1", "sectionKey": "CY_S4_A", "branchCode": "CY", "semesterNumber": 4, "sectionName": "A", "subjectCode": "CY202", "subjectName": "Network Security", "lectureType": "PRACTICAL", "dayOfWeek": 1, "startTime": "08:00", "endTime": "10:00", "room": "PR LAB (AB3-B07)", "facultyCodes": ["BV"], "facultyNames": ["Dr. Bindu Verma"], "batchGroup": "G1" },
+    { "id": "CY4_CY210_MON_L", "sectionKey": "CY_S4_A", "branchCode": "CY", "semesterNumber": 4, "sectionName": "A", "subjectCode": "CY210", "subjectName": "Ethical Hacking", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "10:00", "endTime": "12:00", "room": "AB3-215", "facultyCodes": ["AD"], "facultyNames": ["Ms. Ashish Dabas"] },
+    { "id": "CY4_CY202_TUE_L", "sectionKey": "CY_S4_A", "branchCode": "CY", "semesterNumber": 4, "sectionName": "A", "subjectCode": "CY202", "subjectName": "Network Security", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "10:00", "endTime": "11:00", "room": "AB3-215", "facultyCodes": ["RG"], "facultyNames": ["Dr. Rahul Gupta"] },
+    { "id": "CY4_CY204_TUE_L", "sectionKey": "CY_S4_A", "branchCode": "CY", "semesterNumber": 4, "sectionName": "A", "subjectCode": "CY204", "subjectName": "System Security", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "11:00", "endTime": "13:00", "room": "AB3-215", "facultyCodes": ["AT"], "facultyNames": ["Dr. Anita Thakur"] },
+    { "id": "CY4_CY206_TUE_L", "sectionKey": "CY_S4_A", "branchCode": "CY", "semesterNumber": 4, "sectionName": "A", "subjectCode": "CY206", "subjectName": "Machine Learning", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "14:00", "endTime": "15:00", "room": "AB3-215", "facultyCodes": ["SG"], "facultyNames": ["Dr. Shally Gupta"] },
+    { "id": "CY4_CY208_FRI_L", "sectionKey": "CY_S4_A", "branchCode": "CY", "semesterNumber": 4, "sectionName": "A", "subjectCode": "CY208", "subjectName": "Secure Coding", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "10:00", "endTime": "12:00", "room": "AB3-215", "facultyCodes": ["GL"], "facultyNames": ["Mr. Gurbaksh Lal"] },
+
+    { "id": "IT2S1_IT102_MON_T_G2", "sectionKey": "IT_S2_Sec1", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec1", "subjectCode": "IT102", "subjectName": "Discrete Structures", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "10:00", "endTime": "11:00", "room": "AB3-218", "facultyCodes": ["PHD-HS"], "facultyNames": ["Harsh Sinha"], "batchGroup": "G2" },
+    { "id": "IT2S1_IT102_MON_T_G1", "sectionKey": "IT_S2_Sec1", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec1", "subjectCode": "IT102", "subjectName": "Discrete Structures", "lectureType": "TUTORIAL", "dayOfWeek": 1, "startTime": "14:00", "endTime": "15:00", "room": "AB3-215", "facultyCodes": ["PHD-BW"], "facultyNames": ["Bhawna"], "batchGroup": "G1" },
+    { "id": "IT2S1_IT104_MON_L", "sectionKey": "IT_S2_Sec1", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec1", "subjectCode": "IT104", "subjectName": "Object Oriented Programming", "lectureType": "THEORY", "dayOfWeek": 1, "startTime": "16:00", "endTime": "18:00", "room": "PB-GF-04", "facultyCodes": ["AY"], "facultyNames": ["Dr. Ankit Yadav"] },
+    { "id": "IT2S1_IT102_WED_L", "sectionKey": "IT_S2_Sec1", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec1", "subjectCode": "IT102", "subjectName": "Discrete Structures", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "11:00", "endTime": "12:00", "room": "PB-GF-04", "facultyCodes": ["RB"], "facultyNames": ["Mr. Rohan Bajaj"] },
+    { "id": "IT2S1_IT104_THU_L", "sectionKey": "IT_S2_Sec1", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec1", "subjectCode": "IT104", "subjectName": "Object Oriented Programming", "lectureType": "THEORY", "dayOfWeek": 4, "startTime": "12:00", "endTime": "13:00", "room": "PB-FF-05", "facultyCodes": ["AY"], "facultyNames": ["Dr. Ankit Yadav"] },
+    { "id": "IT2S1_IT102_FRI_L", "sectionKey": "IT_S2_Sec1", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec1", "subjectCode": "IT102", "subjectName": "Discrete Structures", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "10:00", "endTime": "12:00", "room": "PB-GF-04", "facultyCodes": ["RB"], "facultyNames": ["Mr. Rohan Bajaj"] },
+    { "id": "IT2S1_IT106_FRI_L", "sectionKey": "IT_S2_Sec1", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec1", "subjectCode": "IT106", "subjectName": "Open Source Programming", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "12:00", "endTime": "13:00", "room": "PB-GF-04", "facultyCodes": ["PHD-RKJ"], "facultyNames": ["Renu Kumari Jha"] },
+
+    { "id": "IT2S2_IT106_MON_P_G1", "sectionKey": "IT_S2_Sec2", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec2", "subjectCode": "IT106", "subjectName": "Open Source Programming", "lectureType": "PRACTICAL", "dayOfWeek": 1, "startTime": "14:00", "endTime": "16:00", "room": "IS LAB (AB3-017)", "facultyCodes": ["VS"], "facultyNames": ["Dr. Varsha Sisaudia"], "batchGroup": "G1" },
+    { "id": "IT2S2_IT104_TUE_L", "sectionKey": "IT_S2_Sec2", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec2", "subjectCode": "IT104", "subjectName": "Object Oriented Programming", "lectureType": "THEORY", "dayOfWeek": 2, "startTime": "11:00", "endTime": "12:00", "room": "PB-GF-05", "facultyCodes": ["AM"], "facultyNames": ["Dr. Akshay Mool"] },
+    { "id": "IT2S2_IT106_WED_L", "sectionKey": "IT_S2_Sec2", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec2", "subjectCode": "IT106", "subjectName": "Open Source Programming", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "09:00", "endTime": "10:00", "room": "PB-GF-04", "facultyCodes": ["PHD-PNY"], "facultyNames": ["Pothuraju Naveen Yadav"] },
+    { "id": "IT2S2_IT104_WED_L", "sectionKey": "IT_S2_Sec2", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec2", "subjectCode": "IT104", "subjectName": "Object Oriented Programming", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "10:00", "endTime": "12:00", "room": "PB-GF-05", "facultyCodes": ["AM"], "facultyNames": ["Dr. Akshay Mool"] },
+    { "id": "IT2S2_IT102_WED_L", "sectionKey": "IT_S2_Sec2", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec2", "subjectCode": "IT102", "subjectName": "Discrete Structures", "lectureType": "THEORY", "dayOfWeek": 3, "startTime": "13:00", "endTime": "14:00", "room": "PB-GF-04", "facultyCodes": ["RB"], "facultyNames": ["Mr. Rohan Bajaj"] },
+    { "id": "IT2S2_IT102_FRI_L", "sectionKey": "IT_S2_Sec2", "branchCode": "IT", "semesterNumber": 2, "sectionName": "Sec2", "subjectCode": "IT102", "subjectName": "Discrete Structures", "lectureType": "THEORY", "dayOfWeek": 5, "startTime": "16:00", "endTime": "18:00", "room": "PB-GF-04", "facultyCodes": ["RB"], "facultyNames": ["Mr. Rohan Bajaj"] }
+  ]
+}

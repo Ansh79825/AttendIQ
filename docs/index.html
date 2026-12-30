@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AttendIQ – Smart Campus Companion | Interactive Demo & APK</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #eef2f8;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #3949ab;
+    --primary-dark: #1a237e;
+    --teal: #00897b;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --border: #cbd5e1;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #131c31;
+    --surface-2: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #9fa8da;
+    --border: #334155;
+    --green-bg: #143522;
+    --amber-bg: #3a2a0a;
+    --red-bg: #3d1717;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1a237e 0%, #3949ab 60%, #4f46e5 100%);
+    color: #fff;
+    padding: 44px 20px 56px;
+    text-align: center;
+  }
+  .hero-inner { max-width: 960px; margin: 0 auto; }
+  .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-bottom: 14px;
+  }
+  .hero h1 { font-size: clamp(30px, 5vw, 48px); font-weight: 800; letter-spacing: -0.6px; }
+  .hero p { max-width: 680px; margin: 12px auto 24px; color: #dbeafe; font-size: 16px; }
+  .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 22px; border-radius: 14px; font-weight: 700;
+    text-decoration: none; font-size: 14px; border: none; cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: #fbbf24; color: #0f172a; }
+  .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+  .note-small { font-size: 12px; color: #c7d2fe; margin-top: 12px; }
+
+  .container { max-width: 1080px; margin: -28px auto 60px; padding: 0 18px; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 12px 16px; box-shadow: 0 8px 28px rgba(15,23,42,0.08); margin-bottom: 22px;
+  }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: transparent; color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .tab.active { background: #3949ab; color: #fff; border-color: #3949ab; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 20px; box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+  }
+  .card h2 { font-size: 18px; margin-bottom: 6px; }
+  .card h3 { font-size: 15px; margin-bottom: 6px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .ring-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 12px; }
+  .stats-row { display: flex; gap: 18px; margin: 10px 0; }
+  .stat b { font-size: 22px; display: block; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .badge.safe { background: var(--green-bg); color: var(--green); }
+  .badge.warn { background: var(--amber-bg); color: var(--amber); }
+  .badge.danger { background: var(--red-bg); color: var(--red); }
+
+  .lec {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface-2); padding: 12px; border-radius: 14px; margin-top: 10px;
+    border-left: 4px solid #3949ab;
+  }
+  .lec-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip-btn {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    font-size: 11.5px; font-weight: 700; cursor: pointer; background: var(--surface); color: var(--text);
+  }
+  .chip-btn.a { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+  .chip-btn.b { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+  .chip-btn.c { background: var(--surface-2); color: var(--muted); }
+
+  input[type="range"] { width: 100%; accent-color: #3949ab; margin: 6px 0 12px; }
+  .sim-result {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--surface-2); padding: 14px; border-radius: 14px; margin: 10px 0 14px;
+  }
+  .sim-pct { font-size: 32px; font-weight: 800; }
+
+  .amb {
+    background: var(--amber-bg); border-radius: 14px; padding: 13px; margin-top: 10px;
+    border-left: 4px solid var(--amber);
+  }
+  .hidden { display: none !important; }
+  .footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 24px 16px 40px; }
+  .footer a { color: var(--primary); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+  th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+  th { background: #1a237e; color: #fff; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="pill">DTU Even Sem 2026-27 • w.e.f. 01.01.2027 (V1) • Native Android</div>
+      <h1>AttendIQ – Smart Campus Companion</h1>
+      <p>
+        Production-quality offline-first Android app built with Kotlin, Jetpack Compose, Material 3, Room (24 entities),
+        Hilt, WorkManager & AlarmManager — preloaded with official DTU timetables and cross-PDF discrepancy flags.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Ansh79825/AttendIQ/releases/download/v1.0.0/AttendIQ-v1.0.0-debug.apk">
+          ⬇ Download Android APK (v1.0.0 • ~20 MB)
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/Ansh79825/AttendIQ">
+          View Source on GitHub →
+        </a>
+      </div>
+      <div class="note-small">Interactive web preview of the native Android app • 10/10 JUnit tests passing • Zero hardcoded keys</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('home', this)">🏠 Dashboard Preview</button>
+        <button class="tab" onclick="showTab('sim', this)">🔮 What-If Simulator</button>
+        <button class="tab" onclick="showTab('tt', this)">📅 Sem VI IT A Timetable</button>
+        <button class="tab" onclick="showTab('audit', this)">⚠️ Timetable Audit (6)</button>
+      </div>
+      <button class="tab" onclick="toggleTheme()">🌙 Dark / Light</button>
+    </div>
+
+    <!-- HOME TAB -->
+    <section id="tab-home" class="grid">
+      <div class="card">
+        <h2>Overall Attendance Gauge</h2>
+        <p class="muted">Click Attended / Bunked / Cancelled on the right to see real-time recalculation (same formula as Android app).</p>
+        <div class="ring-wrap">
+          <svg width="136" height="136" viewBox="0 0 136 136">
+            <circle cx="68" cy="68" r="54" fill="none" stroke="var(--surface-2)" stroke-width="14"/>
+            <circle id="ringArc" cx="68" cy="68" r="54" fill="none" stroke="#16a34a" stroke-width="14"
+              stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="85"
+              transform="rotate(-90 68 68)" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease"/>
+            <text id="ringPct" x="68" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="var(--text)">0.0%</text>
+            <text x="68" y="85" text-anchor="middle" font-size="11" fill="var(--muted)">Target 75%</text>
+          </svg>
+          <div>
+            <span id="healthBadge" class="badge safe">Safe</span>
+            <div class="stats-row">
+              <div class="stat"><b id="sAtt" style="color:var(--green)">0</b><span class="muted">Attended</span></div>
+              <div class="stat"><b id="sMiss" style="color:var(--red)">0</b><span class="muted">Missed</span></div>
+              <div class="stat"><b id="sCan" style="color:var(--muted)">0</b><span class="muted">Cancelled</span></div>
+            </div>
+            <p id="insightText" class="muted" style="font-weight:600"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Today's Classes (Interactive Sample)</h2>
+        <p class="muted">Cancelled & Pending classes never enter the denominator.</p>
+        <div id="todayList"></div>
+      </div>
+    </section>
+
+    <!-- SIMULATOR TAB -->
+    <section id="tab-sim" class="card hidden">
+      <h2>Interactive What-If Bunk Simulator</h2>
+      <p class="muted">Live mirror of <code>AttendanceCalculationEngine.predict()</code> and <code>simulateWhatIf()</code>.</p>
+      <div class="sim-result">
+        <div>
+          <div class="muted">Projected Attendance</div>
+          <div id="simCounts" style="font-weight:700">12 / 15 classes</div>
+          <div id="simInsight" class="muted" style="margin-top:4px"></div>
+        </div>
+        <div id="simPct" class="sim-pct" style="color:var(--green)">80.0%</div>
+      </div>
+      <label>Current Attended: <b id="vCurA">10</b></label>
+      <input type="range" id="curA" min="0" max="40" value="10" oninput="updateSim()" />
+      <label>Current Conducted: <b id="vCurC">14</b></label>
+      <input type="range" id="curC" min="1" max="50" value="14" oninput="updateSim()" />
+      <label>Future Classes I Will Attend: <b id="vFutA">4</b></label>
+      <input type="range" id="futA" min="0" max="25" value="4" oninput="updateSim()" />
+      <label>Future Classes I Might Miss: <b id="vFutM">1</b></label>
+      <input type="range" id="futM" min="0" max="15" value="1" oninput="updateSim()" />
+      <label>Target %: <b id="vTgt">75</b>%</label>
+      <input type="range" id="tgt" min="60" max="90" value="75" oninput="updateSim()" />
+    </section>
+
+    <!-- TIMETABLE TAB -->
+    <section id="tab-tt" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div>
+          <h2>B.Tech Sem VI, IT A — Core Schedule (DTU V1)</h2>
+          <p class="muted">Filtered dynamically by lab batch inside the Android app:</p>
+        </div>
+        <div>
+          <button class="tab active" onclick="setBatch('G1', this)">Batch G1</button>
+          <button class="tab" onclick="setBatch('G2', this)">Batch G2</button>
+          <button class="tab" onclick="setBatch('G3', this)">Batch G3</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Day</th><th>Time</th><th>Course</th><th>Type</th><th>Room</th><th>Faculty</th></tr></thead>
+          <tbody id="ttBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- AUDIT TAB -->
+    <section id="tab-audit" class="card hidden">
+      <h2>Timetable Audit — 6 Real Cross-PDF Discrepancies</h2>
+      <p class="muted">AttendIQ never fabricates missing data. All conflicts discovered across the 4 official DTU PDFs are flagged transparently:</p>
+      <div class="amb"><b>AMB-01 (HIGH) — IT302n Lab G2 Faculty Mismatch</b><br><span class="muted">Sem-wise PDF p.8 lists <b>Bhawna (PHD-BW)</b>, while Lab-wise PR LAB PDF p.5 lists <b>Dr. Anamika Chauhan + Renu (AC + PHD-RN)</b>.</span></div>
+      <div class="amb"><b>AMB-02 (INFO) — IT302n Lab G1 Co-Instructor</b><br><span class="muted">Sem-wise PDF lists Prof. Kapil Sharma; Lab-wise DSA LAB PDF adds co-instructor <b>Seema (PHD-SEM)</b>.</span></div>
+      <div class="amb"><b>AMB-03 (WARNING) — MG302 External Course / TBA</b><br><span class="muted">Classroom-wise PDF labels MG302 as "External course — TBA"; Sem-wise PDF names it "Fundamentals of Management".</span></div>
+      <div class="amb"><b>AMB-04 (WARNING) — IT304 Wed & MG302 Thu Span Mismatch</b><br><span class="muted">Sem-wise PDF visually merges 12:00–14:00, while Classroom-wise PDFs (AB3-216 & AB3-008) book only 12:00–13:00.</span></div>
+      <div class="amb"><b>AMB-05 (INFO) — Duplicate Title "Cyber Forensics"</b><br><span class="muted">Core <b>IT304</b> and Elective E5 <b>IT304N</b> share the same title; kept strictly separated by subject code.</span></div>
+      <div class="amb"><b>AMB-06 (WARNING) — Session End Date & Holidays Missing</b><br><span class="muted">PDFs give w.e.f. 01.01.2027 (V1) without end-semester date or holiday circular; editable in app settings.</span></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Built by <a href="https://github.com/Ansh79825">ANSH GUPTA</a> •
+    <a href="https://github.com/Ansh79825/AttendIQ/blob/main/LEARNING_GUIDE.md">Hinglish Learning Guide</a> •
+    <a href="https://github.com/Ansh79825/AttendIQ/blob/main/docs/ARCHITECTURE.md">Architecture & ER Diagram</a> •
+    Self-reported attendance companion (not linked to official DTU ERP).
+  </footer>
+
+<script>
+const sampleClasses = [
+  { id: 1, code: 'IT302n', name: 'Data Engineering & Analytics', time: '10:00–12:00', room: 'AB3-007', fac: 'Prof. Seba Susan', color: '#3b82f6', status: 'ATTENDED' },
+  { id: 2, code: 'IT304', name: 'Cyber Forensics', time: '12:00–13:00', room: 'AB3-216', fac: 'Prof. Kapil Sharma', color: '#ea580c', status: 'ATTENDED' },
+  { id: 3, code: 'IT318n', name: 'Natural Language Processing [E3]', time: '14:00–16:00', room: 'AB3-008', fac: 'Prof. Seba Susan', color: '#0d9488', status: 'BUNKED' },
+  { id: 4, code: 'IT322n', name: 'Computer Vision [E2]', time: '16:00–17:00', room: 'AB3-214', fac: 'Dr. Anuradha', color: '#7c3aed', status: 'CANCELLED' },
+  { id: 5, code: 'MG302', name: 'Fundamentals of Management', time: '15:00–16:00', room: 'AB3-215', fac: 'External (TBA)', color: '#ca8a04', status: 'ATTENDED' },
+  { id: 6, code: 'IT310n', name: 'Secure Coding [E4]', time: '10:00–11:00', room: 'AB3-216', fac: 'Dr. Anita Thakur', color: '#65a30d', status: 'PENDING' }
+];
+
+function renderHome() {
+  const list = document.getElementById('todayList');
+  list.innerHTML = sampleClasses.map(c => `
+    <div class="lec" style="border-left-color:${c.color}">
+      <div>
+        <b>${c.code}</b> • <span class="muted">${c.time} • ${c.room}</span>
+        <div class="muted">${c.name} (${c.fac})</div>
+      </div>
+      <div class="lec-actions">
+        <button class="chip-btn ${c.status==='ATTENDED'?'a':''}" onclick="setSt(${c.id},'ATTENDED')">✓</button>
+        <button class="chip-btn ${c.status==='BUNKED'?'b':''}" onclick="setSt(${c.id},'BUNKED')">✗</button>
+        <button class="chip-btn ${c.status==='CANCELLED'?'c':''}" onclick="setSt(${c.id},'CANCELLED')">Ban</button>
+      </div>
+    </div>
+  `).join('');
+
+  const att = sampleClasses.filter(c => c.status === 'ATTENDED').length;
+  const miss = sampleClasses.filter(c => c.status === 'BUNKED').length;
+  const can = sampleClasses.filter(c => c.status === 'CANCELLED').length;
+  const cond = att + miss;
+  const pct = cond === 0 ? 0 : (att / cond) * 100;
+  document.getElementById('sAtt').textContent = att;
+  document.getElementById('sMiss').textContent = miss;
+  document.getElementById('sCan').textContent = can;
+  document.getElementById('ringPct').textContent = pct.toFixed(1) + '%';
+
+  const circ = 2 * Math.PI * 54;
+  document.getElementById('ringArc').style.strokeDashoffset = circ * (1 - pct / 100);
+  const badge = document.getElementById('healthBadge');
+  const col = pct >= 80 ? '#16a34a' : pct >= 75 ? '#d97706' : '#dc2626';
+  document.getElementById('ringArc').style.stroke = col;
+  badge.className = 'badge ' + (pct >= 80 ? 'safe' : pct >= 75 ? 'warn' : 'danger');
+  badge.textContent = pct >= 80 ? 'Safe' : pct >= 75 ? 'On Edge' : 'Below 75%';
+
+  const needed = pct >= 75 ? 0 : Math.ceil((0.75 * cond - att) / 0.25);
+  const canMiss = pct < 75 ? 0 : Math.floor((att / 0.75) - cond);
+  document.getElementById('insightText').textContent = needed > 0
+    ? `Attend next ${needed} lecture(s) consecutively to hit 75%.`
+    : (canMiss > 0 ? `Safe! You can miss ${canMiss} upcoming class(es) and stay ≥75%.` : `Right at the edge — attend your next class!`);
+}
+function setSt(id, st) {
+  const item = sampleClasses.find(c => c.id === id);
+  item.status = st;
+  renderHome();
+}
+
+function updateSim() {
+  let a = +document.getElementById('curA').value;
+  let c = Math.max(a, +document.getElementById('curC').value);
+  let fa = +document.getElementById('futA').value;
+  let fm = +document.getElementById('futM').value;
+  let tgt = +document.getElementById('tgt').value;
+  document.getElementById('vCurA').textContent = a;
+  document.getElementById('vCurC').textContent = c;
+  document.getElementById('vFutA').textContent = fa;
+  document.getElementById('vFutM').textContent = fm;
+  document.getElementById('vTgt').textContent = tgt;
+
+  const ta = a + fa, tc = c + fa + fm;
+  const pct = tc === 0 ? 0 : (ta / tc) * 100;
+  document.getElementById('simCounts').textContent = `${ta} / ${tc} classes`;
+  const el = document.getElementById('simPct');
+  el.textContent = pct.toFixed(1) + '%';
+  el.style.color = pct >= tgt + 5 ? 'var(--green)' : pct >= tgt ? 'var(--amber)' : 'var(--red)';
+
+  const t = tgt / 100;
+  const need = pct >= tgt ? 0 : Math.ceil((t * tc - ta) / (1 - t));
+  const safe = pct < tgt ? 0 : Math.floor((ta / t) - tc);
+  document.getElementById('simInsight').textContent = need > 0
+    ? `Need ${need} consecutive classes after this scenario to reach ${tgt}%.`
+    : `Can safely miss ${safe} more classes while staying ≥${tgt}%.`;
+}
+
+const coreTT = [
+  { d: 'Mon', t: '10:00–12:00', s: 'IT302n Data Engg. & Analytics', ty: 'Lecture', r: 'AB3-007', f: 'Prof. Seba Susan', b: null },
+  { d: 'Mon', t: '12:00–13:00', s: 'IT304 Cyber Forensics', ty: 'Tutorial', r: 'AB3-215', f: 'Seema', b: 'G1' },
+  { d: 'Mon', t: '14:00–15:00', s: 'IT304 Cyber Forensics', ty: 'Tutorial', r: 'AB3-218', f: 'Asha Kumari', b: 'G3' },
+  { d: 'Mon', t: '15:00–16:00', s: 'IT304 Cyber Forensics', ty: 'Tutorial', r: 'AB3-218', f: 'Sunanda Immanni', b: 'G2' },
+  { d: 'Mon', t: '14:00–15:00', s: 'MG302 Fundamentals of Mgmt', ty: 'Tutorial', r: 'AB3-008', f: 'TBA', b: 'G2' },
+  { d: 'Mon', t: '15:00–16:00', s: 'MG302 Fundamentals of Mgmt', ty: 'Tutorial', r: 'AB3-215', f: 'TBA', b: 'G1' },
+  { d: 'Tue', t: '10:00–11:00', s: 'IT304 Cyber Forensics', ty: 'Lecture', r: 'AB3-216', f: 'Prof. Kapil Sharma', b: null },
+  { d: 'Tue', t: '11:00–12:00', s: 'MG302 Fundamentals of Mgmt', ty: 'Tutorial', r: 'AB3-218', f: 'TBA', b: 'G3' },
+  { d: 'Tue', t: '14:00–16:00', s: 'MG302 Fundamentals of Mgmt', ty: 'Lecture', r: 'AB3-008', f: 'TBA', b: null },
+  { d: 'Wed', t: '12:00–13:00', s: 'IT304 Cyber Forensics*', ty: 'Lecture', r: 'AB3-216', f: 'Prof. Kapil Sharma', b: null },
+  { d: 'Thu', t: '11:00–12:00', s: 'IT304 Cyber Forensics', ty: 'Lecture', r: 'AB3-216', f: 'Prof. Kapil Sharma', b: null },
+  { d: 'Thu', t: '12:00–13:00', s: 'MG302 Fundamentals of Mgmt*', ty: 'Lecture', r: 'AB3-008', f: 'TBA', b: null },
+  { d: 'Thu', t: '14:00–15:00', s: 'IT302n Data Engg. & Analytics', ty: 'Lecture', r: 'AB3-007', f: 'Prof. Seba Susan', b: null },
+  { d: 'Fri', t: '12:00–14:00', s: 'IT302n Lab*', ty: 'Practical', r: 'DSA LAB (AB3-B05)', f: 'Prof. Kapil Sharma + Seema', b: 'G1' },
+  { d: 'Fri', t: '12:00–14:00', s: 'IT302n Lab* (AMB-01)', ty: 'Practical', r: 'PR LAB (AB3-B07)', f: 'Bhawna / Dr. Anamika + Renu', b: 'G2' },
+  { d: 'Fri', t: '12:00–14:00', s: 'IT302n Lab', ty: 'Practical', r: 'NIOT LAB (AB3-B15)', f: 'Prof. Seba Susan', b: 'G3' }
+];
+
+function setBatch(b, btn) {
+  if (btn) {
+    btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const rows = coreTT.filter(x => !x.b || x.b === b);
+  document.getElementById('ttBody').innerHTML = rows.map(r => `
+    <tr><td><b>${r.d}</b></td><td>${r.t}</td><td>${r.s}</td><td>${r.ty}</td><td>${r.r}</td><td>${r.f}</td></tr>
+  `).join('');
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('tab-' + id).classList.remove('hidden');
+  document.querySelectorAll('.toolbar .tabs .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function toggleTheme() {
+  document.body.dataset.theme = document.body.dataset.theme === 'dark' ? '' : 'dark';
+}
+
+renderHome();
+updateSim();
+setBatch('G1');
+</script>
+</body>
+</html>

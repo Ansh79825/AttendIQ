@@ -1,0 +1,684 @@
+package com.attendiq.app
+
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.FileProvider
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.attendiq.app.widget.AttendIQWidgetProvider
+import com.attendiq.core.common.AttendanceCalculationEngine
+import com.attendiq.core.common.CampusClock
+import com.attendiq.core.data.AppPreferences
+import com.attendiq.core.data.AttendIQRepository
+import com.attendiq.core.data.CloudSyncService
+import com.attendiq.core.data.ExportFormatter
+import com.attendiq.core.data.UserPreferencesRepository
+import com.attendiq.core.database.AmbiguityFlagEntity
+import com.attendiq.core.database.AssignmentEntity
+import com.attendiq.core.database.AttendanceBaselineEntity
+import com.attendiq.core.database.CommunityReportEntity
+import com.attendiq.core.database.ExaminationEntity
+import com.attendiq.core.database.HolidayEntity
+import com.attendiq.core.database.LectureNoteEntity
+import com.attendiq.core.database.NotificationPreferenceEntity
+import com.attendiq.core.database.SubjectEntity
+import com.attendiq.core.database.TodoItemEntity
+import com.attendiq.core.model.AttendancePolicyMode
+import com.attendiq.core.model.AttendanceStatus
+import com.attendiq.core.model.AttendanceSummary
+import com.attendiq.core.model.HolidayType
+import com.attendiq.core.model.LectureInstanceModel
+import com.attendiq.core.model.LectureLifecycle
+import com.attendiq.core.model.LectureType
+import com.attendiq.core.model.RecoveryPrediction
+import com.attendiq.core.model.StudentProfileModel
+import com.attendiq.core.model.TimetableDataset
+import com.attendiq.core.notifications.LectureReminderScheduler
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.YearMonth
+import java.util.UUID
+import javax.inject.Inject
+
+data class SubjectAnalyticsRow(
+    val subject: SubjectEntity,
+    val summary: AttendanceSummary,
+    val prediction: RecoveryPrediction,
+    val byType: Map<LectureType, AttendanceSummary>,
+    val instances: List<LectureInstanceModel>
+)
+
+data class FreePeriodWindow(
+    val startTime: String,
+    val endTime: String,
+    val durationMinutes: Long
+)
+
+data class AttendIQUiState(
+    val isLoading: Boolean = true,
+    val dataset: TimetableDataset? = null,
+    val profile: StudentProfileModel? = null,
+    val preferences: AppPreferences = AppPreferences(),
+    val notificationPref: NotificationPreferenceEntity = NotificationPreferenceEntity(),
+    val allInstances: List<LectureInstanceModel> = emptyList(),
+    val todayClasses: List<LectureInstanceModel> = emptyList(),
+    val nextLecture: LectureInstanceModel? = null,
+    val minutesToNextLecture: Long? = null,
+    val pendingLectures: List<LectureInstanceModel> = emptyList(),
+    val overallSummary: AttendanceSummary = AttendanceSummary(null, 0, 0, 0, 0, 0, 0),
+    val overallPrediction: RecoveryPrediction? = null,
+    val subjectRows: List<SubjectAnalyticsRow> = emptyList(),
+    val lowAttendanceSubjects: List<SubjectAnalyticsRow> = emptyList(),
+    val monthlyTrends: List<Pair<YearMonth, AttendanceSummary>> = emptyList(),
+    val attendanceStreak: Int = 0,
+    val freePeriodsToday: List<FreePeriodWindow> = emptyList(),
+    val insights: List<String> = emptyList(),
+    val notes: List<LectureNoteEntity> = emptyList(),
+    val assignments: List<AssignmentEntity> = emptyList(),
+    val exams: List<ExaminationEntity> = emptyList(),
+    val holidays: List<HolidayEntity> = emptyList(),
+    val todos: List<TodoItemEntity> = emptyList(),
+    val ambiguities: List<AmbiguityFlagEntity> = emptyList(),
+    val communityReports: List<CommunityReportEntity> = emptyList(),
+    val baselines: List<AttendanceBaselineEntity> = emptyList(),
+    val statusBanner: String? = null
+)
+
+@HiltViewModel
+class AttendIQViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val repository: AttendIQRepository,
+    private val prefsRepo: UserPreferencesRepository,
+    private val cloudSync: CloudSyncService
+) : ViewModel() {
+
+    private val _dataset = MutableStateFlow<TimetableDataset?>(null)
+    private val _banner = MutableStateFlow<String?>(null)
+    val banner: StateFlow<String?> = _banner.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            repository.ensureSeeded()
+            _dataset.value = repository.loadDataset()
+        }
+    }
+
+    private val profileFlow = repository.observeActiveProfile()
+    private val baselinesFlow = profileFlow.flatMapLatest { profile ->
+        if (profile == null) flowOf(emptyList()) else repository.observeBaselines(profile.id)
+    }
+
+    // Group secondary streams to stay cleanly typed with Kotlin combine
+    private val secondaryFlow = combine(
+        repository.observeAllNotes(),
+        repository.observeAssignments(),
+        repository.observeExams(),
+        repository.observeHolidays(),
+        repository.observeTodos()
+    ) { notes, assignments, exams, holidays, todos ->
+        SecondaryBundle(notes, assignments, exams, holidays, todos)
+    }
+
+    private val metaFlow = combine(
+        repository.observeAmbiguities(),
+        repository.observeCommunityReports(),
+        repository.observeNotificationPref(),
+        prefsRepo.preferences,
+        _dataset
+    ) { amb, reports, notifPref, appPrefs, ds ->
+        MetaBundle(amb, reports, notifPref ?: NotificationPreferenceEntity(), appPrefs, ds)
+    }
+
+    private val coreFlow = combine(
+        profileFlow,
+        repository.observeSubjects(),
+        repository.observeLectureInstances(),
+        baselinesFlow
+    ) { profile, subjects, instances, baselines ->
+        CoreBundle(profile, subjects, instances, baselines)
+    }
+
+    val uiState: StateFlow<AttendIQUiState> = combine(
+        coreFlow,
+        secondaryFlow,
+        metaFlow,
+        _banner
+    ) { core, sec, meta, bannerMsg ->
+        buildState(core, sec, meta, bannerMsg)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = AttendIQUiState()
+    )
+
+    private fun buildState(
+        core: CoreBundle,
+        sec: SecondaryBundle,
+        meta: MetaBundle,
+        bannerMsg: String?
+    ): AttendIQUiState {
+        val profile = core.profile
+        val instances = core.instances
+        val today = CampusClock.today()
+        val todayIso = today.format(CampusClock.DATE_FMT)
+        val now = CampusClock.nowDateTime()
+        val nowTime = now.toLocalTime()
+
+        val todayClasses = instances
+            .filter { it.date == todayIso }
+            .sortedBy { it.startTime }
+
+        val nextLecture = instances
+            .filter { it.status != AttendanceStatus.CANCELLED && it.status != AttendanceStatus.RESCHEDULED }
+            .filter {
+                val d = CampusClock.parseDate(it.date)
+                d.isAfter(today) || (d == today && CampusClock.parseTime(it.endTime).isAfter(nowTime))
+            }
+            .minWithOrNull(compareBy({ it.date }, { it.startTime }))
+
+        val minutesToNext = nextLecture?.let { CampusClock.minutesUntil(it.date, it.startTime, now) }
+
+        val pending = instances
+            .filter { it.lifecycle == LectureLifecycle.AWAITING_CONFIRMATION }
+            .sortedWith(compareByDescending<LectureInstanceModel> { it.date }.thenByDescending { it.startTime })
+
+        val baselineMap = core.baselines.associateBy { it.subjectCode }
+        val targetDefault = profile?.targetPercentage ?: 75.0
+
+        val enrolledCodes = instances.map { it.subjectCode }.toSet()
+        val enrolledSubjects = core.subjects.filter { it.code in enrolledCodes || baselineMap.containsKey(it.code) }
+
+        val subjectRows = enrolledSubjects.map { subject ->
+            val subInstances = instances.filter { it.subjectCode == subject.code }
+            val b = baselineMap[subject.code]
+            val target = if (subject.targetPercentage > 0) subject.targetPercentage else targetDefault
+            val summary = AttendanceCalculationEngine.summarize(
+                instances = subInstances,
+                subjectCode = subject.code,
+                baselineAttended = b?.attendedCount ?: 0,
+                baselineConducted = b?.conductedCount ?: 0,
+                targetPercentage = target
+            )
+            val remaining = subInstances.count {
+                val d = CampusClock.parseDate(it.date)
+                it.status == AttendanceStatus.NOT_CONFIRMED &&
+                    (d.isAfter(today) || (d == today && CampusClock.parseTime(it.endTime).isAfter(nowTime)))
+            }
+            val prediction = AttendanceCalculationEngine.predict(
+                attended = summary.totalAttended,
+                conducted = summary.totalConducted,
+                targetPercentage = target,
+                remainingScheduledClasses = remaining
+            )
+            SubjectAnalyticsRow(
+                subject = subject,
+                summary = summary,
+                prediction = prediction,
+                byType = AttendanceCalculationEngine.summarizeByType(subInstances, target),
+                instances = subInstances.sortedWith(compareByDescending<LectureInstanceModel> { it.date }.thenByDescending { it.startTime })
+            )
+        }.sortedBy { it.subject.code }
+
+        val totalBaseA = core.baselines.sumOf { it.attendedCount }
+        val totalBaseC = core.baselines.sumOf { it.conductedCount }
+        val overallSummary = AttendanceCalculationEngine.summarize(
+            instances = instances,
+            subjectCode = null,
+            baselineAttended = totalBaseA,
+            baselineConducted = totalBaseC,
+            targetPercentage = targetDefault
+        )
+        val totalRemaining = instances.count {
+            val d = CampusClock.parseDate(it.date)
+            it.status == AttendanceStatus.NOT_CONFIRMED &&
+                (d.isAfter(today) || (d == today && CampusClock.parseTime(it.endTime).isAfter(nowTime)))
+        }
+        val overallPrediction = AttendanceCalculationEngine.predict(
+            attended = overallSummary.totalAttended,
+            conducted = overallSummary.totalConducted,
+            targetPercentage = targetDefault,
+            remainingScheduledClasses = totalRemaining
+        )
+
+        val lowSubjects = subjectRows.filter {
+            it.summary.totalConducted > 0 && it.summary.percentage < it.summary.targetPercentage
+        }.sortedBy { it.summary.percentage }
+
+        val monthly = AttendanceCalculationEngine.summarizeByMonth(instances, targetDefault)
+        val streak = AttendanceCalculationEngine.calculateAttendanceStreak(instances)
+
+        // Free period detector for today
+        val freePeriods = detectFreePeriods(todayClasses)
+
+        // Dynamic meaningful insights
+        val insights = buildList {
+            if (nextLecture != null && minutesToNext != null && minutesToNext in 0..120) {
+                add("Your next lecture (${nextLecture.subjectCode}) starts in $minutesToNext min in ${nextLecture.room}.")
+            }
+            if (pending.isNotEmpty()) {
+                add("You have ${pending.size} pending attendance ${if (pending.size == 1) "confirmation" else "confirmations"}.")
+            }
+            if (overallSummary.totalConducted > 0) {
+                if (overallSummary.percentage < targetDefault) {
+                    add("Overall attendance (${AttendanceCalculationEngine.formatPct(overallSummary.percentage)}) is below ${AttendanceCalculationEngine.formatPct(targetDefault)}.")
+                }
+                add(overallPrediction.insightMessage)
+            }
+            if (lowSubjects.isNotEmpty()) {
+                add("Low attendance alert: ${lowSubjects.joinToString { it.subject.code }} below target.")
+            }
+            if (streak >= 3) {
+                add("Great momentum! You're on a $streak-lecture attendance streak.")
+            }
+        }
+
+        return AttendIQUiState(
+            isLoading = meta.dataset == null,
+            dataset = meta.dataset,
+            profile = profile,
+            preferences = meta.appPrefs,
+            notificationPref = meta.notifPref,
+            allInstances = instances,
+            todayClasses = todayClasses,
+            nextLecture = nextLecture,
+            minutesToNextLecture = minutesToNext,
+            pendingLectures = pending,
+            overallSummary = overallSummary,
+            overallPrediction = overallPrediction,
+            subjectRows = subjectRows,
+            lowAttendanceSubjects = lowSubjects,
+            monthlyTrends = monthly,
+            attendanceStreak = streak,
+            freePeriodsToday = freePeriods,
+            insights = insights,
+            notes = sec.notes,
+            assignments = sec.assignments,
+            exams = sec.exams,
+            holidays = sec.holidays,
+            todos = sec.todos,
+            ambiguities = meta.ambiguities,
+            communityReports = meta.communityReports,
+            baselines = core.baselines,
+            statusBanner = bannerMsg
+        )
+    }
+
+    private fun detectFreePeriods(todayClasses: List<LectureInstanceModel>): List<FreePeriodWindow> {
+        val active = todayClasses
+            .filter { it.status != AttendanceStatus.CANCELLED && it.status != AttendanceStatus.RESCHEDULED }
+            .sortedBy { it.startTime }
+        if (active.size < 2) return emptyList()
+        val windows = mutableListOf<FreePeriodWindow>()
+        for (i in 0 until active.lastIndex) {
+            val endCur = CampusClock.parseTime(active[i].endTime)
+            val startNext = CampusClock.parseTime(active[i + 1].startTime)
+            val gap = java.time.Duration.between(endCur, startNext).toMinutes()
+            if (gap >= 45) {
+                windows.add(FreePeriodWindow(active[i].endTime, active[i + 1].startTime, gap))
+            }
+        }
+        return windows
+    }
+
+    fun clearBanner() { _banner.value = null }
+
+    fun completeOnboarding(profile: StudentProfileModel) {
+        viewModelScope.launch {
+            repository.saveProfileAndGenerateSchedule(profile, preservePastMarkedRecords = true)
+            scheduleNotifications()
+            AttendIQWidgetProvider.refresh(context)
+            _banner.value = "Timetable ready! Generated your ${profile.sessionName} schedule."
+        }
+    }
+
+    fun updateProfile(profile: StudentProfileModel) {
+        viewModelScope.launch {
+            repository.saveProfileAndGenerateSchedule(profile, preservePastMarkedRecords = true)
+            scheduleNotifications()
+            AttendIQWidgetProvider.refresh(context)
+            _banner.value = "Profile updated. Past marked attendance was preserved safely."
+        }
+    }
+
+    fun markAttendance(instanceId: String, status: AttendanceStatus, reason: String? = null) {
+        viewModelScope.launch {
+            repository.markAttendance(instanceId, status, reason)
+            AttendIQWidgetProvider.refresh(context)
+        }
+    }
+
+    fun rescheduleLecture(
+        originalInstanceId: String,
+        newDate: String,
+        newStart: String,
+        newEnd: String,
+        newRoom: String,
+        reason: String
+    ) {
+        viewModelScope.launch {
+            repository.rescheduleLecture(originalInstanceId, newDate, newStart, newEnd, newRoom, reason)
+            scheduleNotifications()
+            _banner.value = "Class rescheduled to $newDate ($newStart–$newEnd) without double counting."
+        }
+    }
+
+    fun addExtraLecture(
+        subjectCode: String,
+        type: LectureType,
+        date: String,
+        start: String,
+        end: String,
+        room: String,
+        faculty: String
+    ) {
+        viewModelScope.launch {
+            repository.addExtraLecture(subjectCode, type, date, start, end, room, faculty)
+            scheduleNotifications()
+            _banner.value = "Added extra class for $subjectCode on $date."
+        }
+    }
+
+    fun updateInstanceDetails(instanceId: String, room: String, faculty: String) {
+        viewModelScope.launch {
+            repository.updateInstanceDetails(instanceId, room, faculty)
+            _banner.value = "Updated room/faculty details."
+        }
+    }
+
+    fun saveNote(
+        existingId: String?,
+        lectureInstanceId: String?,
+        subjectCode: String,
+        subjectName: String,
+        facultyName: String,
+        date: String,
+        title: String,
+        content: String,
+        rating: Int,
+        doubts: String,
+        topics: String,
+        homework: String,
+        bookmarked: Boolean = false
+    ) {
+        viewModelScope.launch {
+            repository.saveNote(
+                LectureNoteEntity(
+                    id = existingId ?: "note_${UUID.randomUUID().toString().take(8)}",
+                    lectureInstanceId = lectureInstanceId,
+                    subjectCode = subjectCode,
+                    subjectName = subjectName,
+                    facultyName = facultyName,
+                    date = date,
+                    title = title.ifBlank { "$subjectCode Notes" },
+                    content = content,
+                    understandingRating = rating.coerceIn(1, 5),
+                    doubts = doubts,
+                    importantTopics = topics,
+                    homeworkAssigned = homework,
+                    isBookmarked = bookmarked,
+                    updatedAt = System.currentTimeMillis()
+                )
+            )
+            _banner.value = "Lecture note saved!"
+        }
+    }
+
+    fun toggleNoteBookmark(note: LectureNoteEntity) {
+        viewModelScope.launch {
+            repository.saveNote(note.copy(isBookmarked = !note.isBookmarked, updatedAt = System.currentTimeMillis()))
+        }
+    }
+
+    fun deleteNote(note: LectureNoteEntity) {
+        viewModelScope.launch { repository.deleteNote(note) }
+    }
+
+    fun saveBaseline(subjectCode: String, attended: Int, conducted: Int) {
+        viewModelScope.launch {
+            val profileId = uiState.value.profile?.id ?: return@launch
+            repository.saveBaseline(profileId, subjectCode, attended, conducted)
+            AttendIQWidgetProvider.refresh(context)
+            _banner.value = "Saved prior attendance baseline for $subjectCode."
+        }
+    }
+
+    fun updateSubjectTarget(subjectCode: String, target: Double) {
+        viewModelScope.launch {
+            repository.updateSubjectTarget(subjectCode, target)
+            _banner.value = "Updated target for $subjectCode to ${AttendanceCalculationEngine.formatPct(target)}."
+        }
+    }
+
+    fun addAssignment(subjectCode: String, title: String, desc: String, dueDate: String, priority: String) {
+        viewModelScope.launch {
+            repository.saveAssignment(
+                AssignmentEntity(
+                    id = "asg_${UUID.randomUUID().toString().take(8)}",
+                    subjectCode = subjectCode,
+                    title = title,
+                    description = desc,
+                    dueDate = dueDate,
+                    priority = priority
+                )
+            )
+            _banner.value = "Assignment added!"
+        }
+    }
+
+    fun updateAssignmentStatus(id: String, status: String) {
+        viewModelScope.launch { repository.updateAssignmentStatus(id, status) }
+    }
+
+    fun deleteAssignment(item: AssignmentEntity) {
+        viewModelScope.launch { repository.deleteAssignment(item) }
+    }
+
+    fun addExam(subjectCode: String, title: String, type: String, date: String, startTime: String, room: String, note: String) {
+        viewModelScope.launch {
+            repository.saveExam(
+                ExaminationEntity(
+                    id = "exm_${UUID.randomUUID().toString().take(8)}",
+                    subjectCode = subjectCode,
+                    title = title,
+                    examType = type,
+                    examDate = date,
+                    startTime = startTime,
+                    room = room,
+                    syllabusNote = note
+                )
+            )
+            _banner.value = "Exam added to academic calendar."
+        }
+    }
+
+    fun deleteExam(item: ExaminationEntity) {
+        viewModelScope.launch { repository.deleteExam(item) }
+    }
+
+    fun addHoliday(date: String, title: String, type: HolidayType, note: String) {
+        viewModelScope.launch {
+            repository.saveHoliday(
+                HolidayEntity("hol_${UUID.randomUUID().toString().take(8)}", date, title, type.name, note)
+            )
+            uiState.value.profile?.let { repository.saveProfileAndGenerateSchedule(it, true) }
+            _banner.value = "Calendar updated with $title ($date)."
+        }
+    }
+
+    fun deleteHoliday(item: HolidayEntity) {
+        viewModelScope.launch { repository.deleteHoliday(item) }
+    }
+
+    fun addTodo(title: String, subjectCode: String? = null) {
+        viewModelScope.launch {
+            if (title.isNotBlank()) {
+                repository.saveTodo(TodoItemEntity("todo_${UUID.randomUUID().toString().take(8)}", title.trim(), subjectCode))
+            }
+        }
+    }
+
+    fun toggleTodo(id: String, done: Boolean) {
+        viewModelScope.launch { repository.toggleTodo(id, done) }
+    }
+
+    fun deleteTodo(item: TodoItemEntity) {
+        viewModelScope.launch { repository.deleteTodo(item) }
+    }
+
+    fun resolveAmbiguity(id: String, resolved: Boolean, note: String) {
+        viewModelScope.launch {
+            repository.resolveAmbiguity(id, resolved, note)
+            _banner.value = if (resolved) "Flag marked as confirmed." else "Flag reopened."
+        }
+    }
+
+    fun reportClassEvent(instance: LectureInstanceModel, reportType: String, message: String) {
+        viewModelScope.launch {
+            repository.submitCommunityReport(
+                CommunityReportEntity(
+                    id = "rep_${UUID.randomUUID().toString().take(8)}",
+                    lectureInstanceId = instance.id,
+                    sectionKey = instance.sectionKey,
+                    subjectCode = instance.subjectCode,
+                    date = instance.date,
+                    reportType = reportType,
+                    message = message,
+                    status = "UNVERIFIED"
+                )
+            )
+            _banner.value = "Saved unverified class update report (does not alter others' attendance)."
+        }
+    }
+
+    fun saveNotificationPrefs(pref: NotificationPreferenceEntity) {
+        viewModelScope.launch {
+            repository.saveNotificationPref(pref)
+            scheduleNotifications()
+            _banner.value = "Notification preferences updated."
+        }
+    }
+
+    fun scheduleNotifications() {
+        viewModelScope.launch {
+            val pref = uiState.value.notificationPref
+            val upcoming = repository.getNextUpcomingInstancesForReminders(24)
+            LectureReminderScheduler(context).scheduleForInstances(
+                instances = upcoming,
+                minutesBefore = pref.preLectureMinutesBefore,
+                preEnabled = pref.preLectureEnabled,
+                postEnabled = pref.postLectureEnabled
+            )
+        }
+    }
+
+    fun setThemeMode(mode: String) {
+        viewModelScope.launch { prefsRepo.setDarkMode(mode) }
+    }
+
+    fun setDynamicColor(enabled: Boolean) {
+        viewModelScope.launch { prefsRepo.setDynamicColor(enabled) }
+    }
+
+    fun setPolicyMode(mode: AttendancePolicyMode) {
+        val current = uiState.value.profile ?: return
+        updateProfile(current.copy(policyMode = mode))
+    }
+
+    fun triggerCloudSync() {
+        viewModelScope.launch {
+            val res = cloudSync.syncNow()
+            _banner.value = when (res) {
+                is com.attendiq.core.data.CloudSyncResult.Success -> res.message
+                is com.attendiq.core.data.CloudSyncResult.LocalOnly -> res.message
+                is com.attendiq.core.data.CloudSyncResult.Error -> res.message
+            }
+        }
+    }
+
+    fun shareCsvExport() {
+        viewModelScope.launch {
+            val state = uiState.value
+            val csv = ExportFormatter.buildAttendanceCsv(
+                studentName = state.profile?.fullName ?: "Student",
+                rollNumber = state.profile?.rollNumber ?: "",
+                summaries = listOf(state.overallSummary) + state.subjectRows.map { it.summary },
+                subjectNames = state.subjectRows.associate { it.subject.code to it.subject.name }
+            )
+            shareText(csv, "AttendIQ_Attendance_Report.csv", "Share Attendance CSV")
+        }
+    }
+
+    fun shareIcsExport() {
+        viewModelScope.launch {
+            val ics = ExportFormatter.buildIcsCalendar(uiState.value.allInstances.take(250))
+            shareText(ics, "AttendIQ_Timetable.ics", "Export Academic Calendar (.ics)")
+        }
+    }
+
+    fun shareJsonBackup() {
+        viewModelScope.launch {
+            val backup = repository.exportLocalBackupJson()
+            shareText(backup, "AttendIQ_Backup.json", "Save Local Backup JSON")
+        }
+    }
+
+    fun restoreJsonBackup(raw: String) {
+        viewModelScope.launch {
+            val result = repository.restoreLocalBackupJson(raw)
+            _banner.value = result.fold(
+                onSuccess = { "Restored backup successfully ($it attendance records processed)." },
+                onFailure = { "Invalid backup JSON: ${it.message}" }
+            )
+        }
+    }
+
+    fun deleteAllData() {
+        viewModelScope.launch {
+            repository.deleteAllUserData()
+            AttendIQWidgetProvider.refresh(context)
+            _banner.value = "All local attendance & profile data deleted."
+        }
+    }
+
+    private fun shareText(content: String, fileHint: String, chooserTitle: String) {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, fileHint)
+            putExtra(Intent.EXTRA_TEXT, content)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(Intent.createChooser(intent, chooserTitle).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    private data class CoreBundle(
+        val profile: StudentProfileModel?,
+        val subjects: List<SubjectEntity>,
+        val instances: List<LectureInstanceModel>,
+        val baselines: List<AttendanceBaselineEntity>
+    )
+
+    private data class SecondaryBundle(
+        val notes: List<LectureNoteEntity>,
+        val assignments: List<AssignmentEntity>,
+        val exams: List<ExaminationEntity>,
+        val holidays: List<HolidayEntity>,
+        val todos: List<TodoItemEntity>
+    )
+
+    private data class MetaBundle(
+        val ambiguities: List<AmbiguityFlagEntity>,
+        val communityReports: List<CommunityReportEntity>,
+        val notifPref: NotificationPreferenceEntity,
+        val appPrefs: AppPreferences,
+        val dataset: TimetableDataset?
+    )
+}

@@ -1,0 +1,3 @@
+-keepattributes *Annotation*
+-keep class com.attendiq.core.model.** { *; }
+-keep class com.attendiq.core.database.** { *; }
