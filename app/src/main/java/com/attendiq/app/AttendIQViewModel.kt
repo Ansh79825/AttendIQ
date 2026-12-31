@@ -8,31 +8,48 @@ import androidx.lifecycle.viewModelScope
 import com.attendiq.app.widget.AttendIQWidgetProvider
 import com.attendiq.core.common.AttendanceCalculationEngine
 import com.attendiq.core.common.CampusClock
+import com.attendiq.core.common.FreePeriodFinder
+import com.attendiq.core.common.HeatmapAnalyzer
+import com.attendiq.core.common.SemesterWrappedEngine
+import com.attendiq.core.common.SmartBunkPlannerEngine
+import com.attendiq.core.common.TimetableConflictDetector
 import com.attendiq.core.data.AppPreferences
 import com.attendiq.core.data.AttendIQRepository
 import com.attendiq.core.data.CloudSyncService
 import com.attendiq.core.data.ExportFormatter
 import com.attendiq.core.data.UserPreferencesRepository
+import com.attendiq.core.database.AcademicProfileEntity
 import com.attendiq.core.database.AmbiguityFlagEntity
 import com.attendiq.core.database.AssignmentEntity
+import com.attendiq.core.database.AssignmentSubtaskEntity
 import com.attendiq.core.database.AttendanceBaselineEntity
+import com.attendiq.core.database.CommunityClassUpdateEntity
 import com.attendiq.core.database.CommunityReportEntity
+import com.attendiq.core.database.ExamRevisionTaskEntity
 import com.attendiq.core.database.ExaminationEntity
+import com.attendiq.core.database.FriendTimetableEntity
 import com.attendiq.core.database.HolidayEntity
 import com.attendiq.core.database.LectureNoteEntity
+import com.attendiq.core.database.NotificationHistoryEntity
 import com.attendiq.core.database.NotificationPreferenceEntity
+import com.attendiq.core.database.SemesterGradeRecordEntity
 import com.attendiq.core.database.SubjectEntity
 import com.attendiq.core.database.TodoItemEntity
 import com.attendiq.core.model.AttendancePolicyMode
 import com.attendiq.core.model.AttendanceStatus
 import com.attendiq.core.model.AttendanceSummary
+import com.attendiq.core.model.EndOfSemesterPrediction
+import com.attendiq.core.model.FreePeriodAnalysis
+import com.attendiq.core.model.HeatmapAnalytics
 import com.attendiq.core.model.HolidayType
 import com.attendiq.core.model.LectureInstanceModel
 import com.attendiq.core.model.LectureLifecycle
 import com.attendiq.core.model.LectureType
 import com.attendiq.core.model.LongWeekendInfo
 import com.attendiq.core.model.RecoveryPrediction
+import com.attendiq.core.model.SemesterWrappedStats
 import com.attendiq.core.model.StudentProfileModel
+import com.attendiq.core.model.TimetableConflictItem
 import com.attendiq.core.model.TimetableDataset
 import com.attendiq.core.model.TimetableSlotModel
 import com.attendiq.core.notifications.LectureReminderScheduler
@@ -104,7 +121,21 @@ data class AttendIQUiState(
     val ambiguities: List<AmbiguityFlagEntity> = emptyList(),
     val communityReports: List<CommunityReportEntity> = emptyList(),
     val baselines: List<AttendanceBaselineEntity> = emptyList(),
-    val statusBanner: String? = null
+    val statusBanner: String? = null,
+    // v5.0 Advanced Feature Streams
+    val notificationHistory: List<NotificationHistoryEntity> = emptyList(),
+    val unreadNotificationCount: Int = 0,
+    val gradeRecords: List<SemesterGradeRecordEntity> = emptyList(),
+    val classUpdates: List<CommunityClassUpdateEntity> = emptyList(),
+    val friendTimetables: List<FriendTimetableEntity> = emptyList(),
+    val revisionTasks: List<ExamRevisionTaskEntity> = emptyList(),
+    val assignmentSubtasks: List<AssignmentSubtaskEntity> = emptyList(),
+    val allProfiles: List<AcademicProfileEntity> = emptyList(),
+    val freePeriodAnalysis: FreePeriodAnalysis? = null,
+    val heatmapAnalytics: HeatmapAnalytics? = null,
+    val endOfSemPredictions: List<EndOfSemesterPrediction> = emptyList(),
+    val timetableConflicts: List<TimetableConflictItem> = emptyList(),
+    val semesterWrapped: SemesterWrappedStats? = null
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -172,13 +203,29 @@ class AttendIQViewModel @Inject constructor(
         CoreBundle(profile, subjects, instances, baselines)
     }
 
+    private val extraFlow = combine(
+        repository.observeNotifications(),
+        repository.observeUnreadNotificationCount(),
+        repository.observeGradeRecords(),
+        repository.observeActiveClassUpdates(),
+        combine(
+            repository.observeFriendTimetables(),
+            repository.observeAllRevisionTasks(),
+            repository.observeAllSubtasks(),
+            repository.observeAllProfiles()
+        ) { friends, rev, sub, profiles -> ExtraTail(friends, rev, sub, profiles) }
+    ) { notifs, unread, grades, updates, tail ->
+        ExtraBundle(notifs, unread, grades, updates, tail.friends, tail.revisions, tail.subtasks, tail.profiles)
+    }
+
     val uiState: StateFlow<AttendIQUiState> = combine(
         coreFlow,
         secondaryFlow,
         metaFlow,
-        combine(_banner, _undo, clockFlow, _filteredSlots) { b, u, now, fs -> TickerBundle(b, u, now, fs) }
-    ) { core, sec, meta, tick ->
-        buildState(core, sec, meta, tick)
+        combine(_banner, _undo, clockFlow, _filteredSlots) { b, u, now, fs -> TickerBundle(b, u, now, fs) },
+        extraFlow
+    ) { core, sec, meta, tick, extra ->
+        buildState(core, sec, meta, tick, extra)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -197,7 +244,8 @@ class AttendIQViewModel @Inject constructor(
         core: CoreBundle,
         sec: SecondaryBundle,
         meta: MetaBundle,
-        tick: TickerBundle
+        tick: TickerBundle,
+        extra: ExtraBundle
     ): AttendIQUiState {
         val bannerMsg = tick.banner
         val profile = core.profile
@@ -374,7 +422,44 @@ class AttendIQViewModel @Inject constructor(
             ambiguities = meta.ambiguities,
             communityReports = meta.communityReports,
             baselines = core.baselines,
-            statusBanner = bannerMsg
+            statusBanner = bannerMsg,
+            notificationHistory = extra.notifications,
+            unreadNotificationCount = extra.unreadCount,
+            gradeRecords = extra.gradeRecords,
+            classUpdates = extra.classUpdates,
+            friendTimetables = extra.friends,
+            revisionTasks = extra.revisionTasks,
+            assignmentSubtasks = extra.subtasks,
+            allProfiles = extra.allProfiles,
+            freePeriodAnalysis = FreePeriodFinder.analyzeDay(todayIso, todayClasses, nowTime),
+            heatmapAnalytics = profile?.let {
+                val holMap = sec.holidays.associate { h -> h.date to h.title }
+                val startD = runCatching { CampusClock.parseDate(it.sessionStartDate) }.getOrDefault(today.minusDays(30))
+                val endD = maxOf(today, runCatching { CampusClock.parseDate(it.sessionEndDate) }.getOrDefault(today))
+                HeatmapAnalyzer.build(instances, holMap, startD, endD)
+            },
+            endOfSemPredictions = subjectRows.map { row ->
+                SmartBunkPlannerEngine.predictEndOfSemester(
+                    subjectCode = row.subject.code,
+                    subjectName = row.subject.name,
+                    summary = row.summary,
+                    remainingLectures = row.prediction.remainingScheduledClasses
+                )
+            },
+            timetableConflicts = TimetableConflictDetector.detect(instances),
+            semesterWrapped = profile?.let {
+                SemesterWrappedEngine.generate(
+                    studentName = it.fullName,
+                    branchSemSec = "${it.branchCode} • Sem ${it.semesterNumber} • Sec ${it.sectionName}",
+                    sessionName = it.sessionName,
+                    instances = instances,
+                    overallSummary = overallSummary,
+                    subjectSummaries = subjectRows.associate { r -> r.subject.code to r.summary },
+                    totalHolidays = sec.holidays.count { h -> h.date >= it.sessionStartDate && h.date <= it.sessionEndDate },
+                    notesCreated = sec.notes.size,
+                    assignmentsCompleted = sec.assignments.count { a -> a.status == "COMPLETED" }
+                )
+            }
         )
     }
 
@@ -682,6 +767,198 @@ class AttendIQViewModel @Inject constructor(
         viewModelScope.launch { prefsRepo.setDynamicColor(enabled) }
     }
 
+    fun setAccentPalette(palette: String) {
+        viewModelScope.launch { prefsRepo.setAccentPalette(palette) }
+    }
+
+    fun setReducedMotion(enabled: Boolean) {
+        viewModelScope.launch { prefsRepo.setReducedMotion(enabled) }
+    }
+
+    fun setBiometricLock(enabled: Boolean) {
+        viewModelScope.launch { prefsRepo.setBiometricLock(enabled) }
+    }
+
+    fun setQuietHours(enabled: Boolean, start: String, end: String) {
+        viewModelScope.launch { prefsRepo.setQuietHours(enabled, start, end) }
+    }
+
+    fun setHiddenDashboardCards(hidden: Set<String>) {
+        viewModelScope.launch { prefsRepo.setHiddenDashboardCards(hidden.joinToString(",")) }
+    }
+
+    fun setCustomUploadLimitMb(mb: Int) {
+        viewModelScope.launch { prefsRepo.setUploadLimitMb(mb) }
+    }
+
+    // ---- Notification Center Actions ----
+    fun markNotificationRead(id: String) { viewModelScope.launch { repository.markNotificationRead(id) } }
+    fun markAllNotificationsRead() { viewModelScope.launch { repository.markAllNotificationsRead() } }
+    fun clearNotificationHistory() { viewModelScope.launch { repository.clearAllNotifications() } }
+
+    // ---- SGPA / CGPA Actions ----
+    fun saveGradeRecord(label: String, credits: Double, sgpa: Double, isCurrent: Boolean = false) {
+        viewModelScope.launch {
+            repository.saveGradeRecord(
+                SemesterGradeRecordEntity(
+                    id = "gpa_${UUID.randomUUID().toString().take(8)}",
+                    semesterLabel = label.ifBlank { "Semester" },
+                    totalCredits = credits.coerceAtLeast(1.0),
+                    sgpa = sgpa.coerceIn(0.0, 10.0),
+                    isCurrent = isCurrent
+                )
+            )
+            _banner.value = "Saved GPA record for $label."
+        }
+    }
+
+    fun deleteGradeRecord(record: SemesterGradeRecordEntity) {
+        viewModelScope.launch { repository.deleteGradeRecord(record) }
+    }
+
+    // ---- Community Class Updates ----
+    fun submitClassUpdate(subjectCode: String, eventDate: String, type: String, message: String) {
+        val profile = uiState.value.profile ?: return
+        viewModelScope.launch {
+            val ok = repository.submitClassUpdate(
+                sectionKey = profile.sectionKey,
+                subjectCode = subjectCode,
+                eventDate = eventDate,
+                updateType = type,
+                message = message,
+                authorName = profile.fullName.substringBefore(" ")
+            )
+            _banner.value = if (ok) {
+                repository.logNotification(
+                    category = "COMMUNITY",
+                    title = "$subjectCode • $type",
+                    body = message.ifBlank { "Unverified section update posted." },
+                    deepLinkRoute = "tools",
+                    dedupKey = "COMM_${subjectCode}_${eventDate}_$type"
+                )
+                "Posted unverified section update (never alters attendance automatically)."
+            } else {
+                "Similar update already posted for $subjectCode on $eventDate."
+            }
+        }
+    }
+
+    fun voteClassUpdate(item: CommunityClassUpdateEntity, vote: Int) {
+        viewModelScope.launch { repository.voteClassUpdate(item, vote) }
+    }
+
+    fun withdrawClassUpdate(id: String) {
+        viewModelScope.launch {
+            repository.withdrawClassUpdate(id)
+            _banner.value = "Update withdrawn."
+        }
+    }
+
+    // ---- Friend Timetable Comparison ----
+    fun addFriendTimetable(code: String) {
+        viewModelScope.launch {
+            val parsed = com.attendiq.core.common.FriendTimetableComparer.decodeShareCode(code)
+            parsed.onSuccess { payload ->
+                repository.saveFriendTimetable(
+                    FriendTimetableEntity(
+                        id = "fr_${UUID.randomUUID().toString().take(8)}",
+                        displayLabel = payload.displayLabel,
+                        branchSemSec = payload.branchSemSec,
+                        shareCode = code.trim()
+                    )
+                )
+                _banner.value = "Added ${payload.displayLabel}'s timetable for comparison!"
+            }.onFailure { err ->
+                _banner.value = err.message ?: "Invalid Bunkify timetable share code."
+            }
+        }
+    }
+
+    fun removeFriendTimetable(friend: FriendTimetableEntity) {
+        viewModelScope.launch {
+            repository.deleteFriendTimetable(friend)
+            _banner.value = "Removed ${friend.displayLabel}'s shared timetable."
+        }
+    }
+
+    // ---- Exam Revision Tasks & Assignment Subtasks ----
+    fun addRevisionTask(examId: String, title: String) {
+        if (title.isBlank()) return
+        viewModelScope.launch {
+            repository.saveRevisionTask(ExamRevisionTaskEntity("rev_${UUID.randomUUID().toString().take(8)}", examId, title.trim()))
+        }
+    }
+    fun toggleRevisionTask(id: String, done: Boolean) { viewModelScope.launch { repository.toggleRevisionTask(id, done) } }
+    fun deleteRevisionTask(task: ExamRevisionTaskEntity) { viewModelScope.launch { repository.deleteRevisionTask(task) } }
+
+    fun addAssignmentSubtask(assignmentId: String, title: String) {
+        if (title.isBlank()) return
+        viewModelScope.launch {
+            repository.saveSubtask(AssignmentSubtaskEntity("sub_${UUID.randomUUID().toString().take(8)}", assignmentId, title.trim()))
+        }
+    }
+    fun toggleAssignmentSubtask(id: String, done: Boolean) { viewModelScope.launch { repository.toggleSubtask(id, done) } }
+    fun deleteAssignmentSubtask(task: AssignmentSubtaskEntity) { viewModelScope.launch { repository.deleteSubtask(task) } }
+
+    // ---- Multiple Academic Profiles & Semester Archive ----
+    fun switchProfile(profileId: String) {
+        viewModelScope.launch {
+            repository.switchActiveProfile(profileId)
+            AttendIQWidgetProvider.refresh(context)
+            _banner.value = "Switched active academic profile."
+        }
+    }
+
+    fun startNewSemesterProfile(branchCode: String, semNumber: Int, sectionName: String, labBatch: String, startIso: String, endIso: String, sessionName: String) {
+        val current = uiState.value.profile ?: return
+        viewModelScope.launch {
+            repository.createArchivedAndNewProfile(
+                current.copy(
+                    branchCode = branchCode,
+                    semesterNumber = semNumber,
+                    sectionName = sectionName,
+                    labBatch = labBatch,
+                    selectedElectives = emptyList(),
+                    sessionName = sessionName,
+                    sessionStartDate = startIso,
+                    sessionEndDate = endIso,
+                    onboardingCompleted = true
+                )
+            )
+            _banner.value = "Previous semester archived! Started $sessionName."
+        }
+    }
+
+    // ---- Android Calendar Sync ----
+    fun syncToDeviceCalendar() {
+        viewModelScope.launch {
+            val calendars = com.attendiq.core.data.CalendarSyncHelper.listWritableCalendars(context)
+            if (calendars.isEmpty()) {
+                _banner.value = "No writable calendar found or calendar permission not granted."
+                return@launch
+            }
+            val res = com.attendiq.core.data.CalendarSyncHelper.syncUpcomingToCalendar(
+                context = context,
+                calendarId = calendars.first().first,
+                instances = uiState.value.allInstances,
+                holidays = uiState.value.holidays,
+                exams = uiState.value.exams,
+                assignments = uiState.value.assignments
+            )
+            _banner.value = res.fold(
+                onSuccess = { it.message },
+                onFailure = { "Calendar sync failed: ${it.message}" }
+            )
+        }
+    }
+
+    fun clearBunkifyCalendarEvents() {
+        viewModelScope.launch {
+            val removed = com.attendiq.core.data.CalendarSyncHelper.removeBunkifyEvents(context)
+            _banner.value = "Removed $removed Bunkify-generated calendar event(s)."
+        }
+    }
+
     fun setPolicyMode(mode: AttendancePolicyMode) {
         val current = uiState.value.profile ?: return
         updateProfile(current.copy(policyMode = mode))
@@ -713,7 +990,12 @@ class AttendIQViewModel @Inject constructor(
 
     fun shareIcsExport() {
         viewModelScope.launch {
-            val ics = ExportFormatter.buildIcsCalendar(uiState.value.allInstances.take(250))
+            val st = uiState.value
+            val ics = ExportFormatter.buildIcsCalendar(
+                instances = st.allInstances.take(250),
+                holidayPairs = st.holidays.map { it.date to it.title },
+                examItems = st.exams.map { Triple(it.examDate, "${it.subjectCode} • ${it.title}", it.room) }
+            )
             shareText(ics, "Bunkify_Timetable.ics", "Export Academic Calendar (.ics)")
         }
     }
@@ -781,5 +1063,23 @@ class AttendIQViewModel @Inject constructor(
         val undo: Triple<String, AttendanceStatus?, String>?,
         val now: LocalDateTime,
         val filteredSlots: List<TimetableSlotModel>
+    )
+
+    private data class ExtraTail(
+        val friends: List<FriendTimetableEntity>,
+        val revisions: List<ExamRevisionTaskEntity>,
+        val subtasks: List<AssignmentSubtaskEntity>,
+        val profiles: List<AcademicProfileEntity>
+    )
+
+    private data class ExtraBundle(
+        val notifications: List<NotificationHistoryEntity>,
+        val unreadCount: Int,
+        val gradeRecords: List<SemesterGradeRecordEntity>,
+        val classUpdates: List<CommunityClassUpdateEntity>,
+        val friends: List<FriendTimetableEntity>,
+        val revisionTasks: List<ExamRevisionTaskEntity>,
+        val subtasks: List<AssignmentSubtaskEntity>,
+        val allProfiles: List<AcademicProfileEntity>
     )
 }

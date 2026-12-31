@@ -449,3 +449,102 @@ data class PendingNoteUploadEntity(
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 )
+
+// ---- v4 Entities: Notification Center, CGPA, Community Updates, Friends, Subtasks ----
+
+@Entity(
+    tableName = "notification_history",
+    indices = [Index("category"), Index("isRead"), Index("createdAt"), Index(value = ["dedupKey"], unique = true)]
+)
+data class NotificationHistoryEntity(
+    @PrimaryKey val id: String,
+    val category: String, // NotificationCategory.name
+    val title: String,
+    val body: String,
+    val deepLinkRoute: String = "home",
+    val dedupKey: String,
+    val isRead: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "semester_grade_records", indices = [Index("createdAt")])
+data class SemesterGradeRecordEntity(
+    @PrimaryKey val id: String,
+    val semesterLabel: String,
+    val totalCredits: Double,
+    val sgpa: Double,
+    val isCurrent: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "community_class_updates",
+    indices = [Index("sectionKey"), Index("subjectCode"), Index("eventDate"), Index("expiresAt"), Index(value = ["dedupKey"], unique = true)]
+)
+data class CommunityClassUpdateEntity(
+    @PrimaryKey val id: String,
+    val sectionKey: String,
+    val subjectCode: String,
+    val eventDate: String,
+    val updateType: String, // ClassUpdateType.name
+    val message: String,
+    val authorName: String,
+    val isMine: Boolean = true,
+    val confirmVotes: Int = 1,
+    val disputeVotes: Int = 0,
+    val myVote: Int = 1, // 1 confirm, -1 dispute, 0 none
+    val isVerifiedAdmin: Boolean = false,
+    val isWithdrawn: Boolean = false,
+    val dedupKey: String,
+    val createdAt: Long = System.currentTimeMillis(),
+    val expiresAt: Long = System.currentTimeMillis() + 72L * 3600_000L
+)
+
+@Entity(tableName = "friend_timetables")
+data class FriendTimetableEntity(
+    @PrimaryKey val id: String,
+    val displayLabel: String,
+    val branchSemSec: String,
+    val shareCode: String,
+    val addedAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "exam_revision_tasks",
+    foreignKeys = [
+        ForeignKey(
+            entity = ExaminationEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["examId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("examId")]
+)
+data class ExamRevisionTaskEntity(
+    @PrimaryKey val id: String,
+    val examId: String,
+    val title: String,
+    val isDone: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "assignment_subtasks",
+    foreignKeys = [
+        ForeignKey(
+            entity = AssignmentEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["assignmentId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("assignmentId")]
+)
+data class AssignmentSubtaskEntity(
+    @PrimaryKey val id: String,
+    val assignmentId: String,
+    val title: String,
+    val isDone: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis()
+)

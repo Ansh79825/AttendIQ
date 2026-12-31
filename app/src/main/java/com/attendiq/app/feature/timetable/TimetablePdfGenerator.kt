@@ -41,21 +41,55 @@ object TimetablePdfGenerator {
         profile: StudentProfileModel,
         slots: List<TimetableSlotModel>,
         subjectColors: Map<String, Long>,
-        holidaysInSession: List<HolidayEntity>
+        holidaysInSession: List<HolidayEntity>,
+        darkTheme: Boolean = false
     ): File {
         val dir = File(context.cacheDir, "timetables").apply { mkdirs() }
-        val safeName = "Bunkify_${profile.branchCode}_Sem${profile.semesterNumber}_${profile.sectionName}_${profile.labBatch}.pdf"
+        val suffix = if (darkTheme) "_Dark" else ""
+        val safeName = "Bunkify_${profile.branchCode}_Sem${profile.semesterNumber}_${profile.sectionName}_${profile.labBatch}$suffix.pdf"
         val outFile = File(dir, safeName)
 
         val doc = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, 1).create()
         val page = doc.startPage(pageInfo)
-        drawTimetablePage(page.canvas, profile, slots, subjectColors, holidaysInSession)
+        drawTimetablePage(page.canvas, profile, slots, subjectColors, holidaysInSession, darkTheme)
         doc.finishPage(page)
 
         FileOutputStream(outFile).use { doc.writeTo(it) }
         doc.close()
         return outFile
+    }
+
+    fun generatePng(
+        context: Context,
+        profile: StudentProfileModel,
+        slots: List<TimetableSlotModel>,
+        subjectColors: Map<String, Long>,
+        holidaysInSession: List<HolidayEntity>,
+        darkTheme: Boolean = false
+    ): File {
+        val scale = 2.5f
+        val bmp = Bitmap.createBitmap((PAGE_W * scale).toInt(), (PAGE_H * scale).toInt(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.scale(scale, scale)
+        drawTimetablePage(canvas, profile, slots, subjectColors, holidaysInSession, darkTheme)
+        val dir = File(context.cacheDir, "timetables").apply { mkdirs() }
+        val suffix = if (darkTheme) "_Dark" else ""
+        val outFile = File(dir, "Bunkify_${profile.branchCode}_Sem${profile.semesterNumber}_${profile.sectionName}_${profile.labBatch}$suffix.png")
+        FileOutputStream(outFile).use { bmp.compress(Bitmap.CompressFormat.PNG, 95, it) }
+        bmp.recycle()
+        return outFile
+    }
+
+    fun sharePng(context: Context, pngFile: File) {
+        val uri: Uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", pngFile)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "image/png"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_SUBJECT, pngFile.name)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(Intent.createChooser(intent, "Share Timetable PNG").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     fun renderPreviewBitmap(pdfFile: File): Bitmap? = runCatching {
@@ -138,10 +172,11 @@ object TimetablePdfGenerator {
         profile: StudentProfileModel,
         slots: List<TimetableSlotModel>,
         subjectColors: Map<String, Long>,
-        holidaysInSession: List<HolidayEntity>
+        holidaysInSession: List<HolidayEntity>,
+        darkTheme: Boolean = false
     ) {
         val margin = 20f
-        val bgPaint = Paint().apply { color = Color.WHITE }
+        val bgPaint = Paint().apply { color = if (darkTheme) Color.parseColor("#0B1120") else Color.WHITE }
         c.drawRect(0f, 0f, PAGE_W.toFloat(), PAGE_H.toFloat(), bgPaint)
 
         // Header Banner
@@ -204,8 +239,8 @@ object TimetablePdfGenerator {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             textAlign = Paint.Align.CENTER
         }
-        val dayBgPaint = Paint().apply { color = Color.parseColor("#EEF2F8") }
-        val lunchBgPaint = Paint().apply { color = Color.parseColor("#F1F5F9") }
+        val dayBgPaint = Paint().apply { color = if (darkTheme) Color.parseColor("#1E293B") else Color.parseColor("#EEF2F8") }
+        val lunchBgPaint = Paint().apply { color = if (darkTheme) Color.parseColor("#131C31") else Color.parseColor("#F1F5F9") }
 
         // Draw Period Header
         c.drawRect(margin, gridTop, margin + dayColW, gridTop + hdrH, periodHdrPaint)
@@ -225,7 +260,7 @@ object TimetablePdfGenerator {
             c.drawRect(margin, y, margin + dayColW, y + rowH, dayBgPaint)
             c.drawRect(margin, y, margin + dayColW, y + rowH, borderPaint)
             val dayTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#1A237E")
+                color = if (darkTheme) Color.parseColor("#E2E8F0") else Color.parseColor("#1A237E")
                 textSize = 9.5f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                 textAlign = Paint.Align.CENTER
@@ -312,7 +347,7 @@ object TimetablePdfGenerator {
                     if (total == 1 && fac.isNotBlank()) append("\n$fac")
                 }
                 val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.parseColor("#0F172A")
+                    color = if (darkTheme) Color.parseColor("#F8FAFC") else Color.parseColor("#0F172A")
                     textSize = if (total >= 3) 5.6f else if (total == 2) 6.3f else 7.2f
                     typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                 }

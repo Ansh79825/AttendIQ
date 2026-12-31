@@ -10,7 +10,7 @@ import java.time.format.DateTimeFormatter
 
 @Serializable
 data class LocalBackupPayload(
-    val appVersion: String = "1.0.0",
+    val appVersion: String = "5.0.0",
     val exportedAt: String,
     val profileJson: String,
     val attendanceRecords: List<BackupAttendanceItem>,
@@ -79,7 +79,11 @@ object ExportFormatter {
         }
     }
 
-    fun buildIcsCalendar(instances: List<LectureInstanceModel>): String = buildString {
+    fun buildIcsCalendar(
+        instances: List<LectureInstanceModel>,
+        holidayPairs: List<Pair<String, String>> = emptyList(),
+        examItems: List<Triple<String, String, String>> = emptyList() // (date, title, room)
+    ): String = buildString {
         appendLine("BEGIN:VCALENDAR")
         appendLine("VERSION:2.0")
         appendLine("PRODID:-//Bunkify//Bunk Smart Stay on Track//EN")
@@ -96,6 +100,25 @@ object ExportFormatter {
             appendLine("SUMMARY:${item.subjectCode} (${item.lectureType.shortCode}) - ${item.subjectName}")
             appendLine("LOCATION:${item.room}")
             appendLine("DESCRIPTION:Faculty: ${item.facultyName} | Status: ${item.status.label}")
+            appendLine("END:VEVENT")
+        }
+        for ((date, title) in holidayPairs) {
+            val dateClean = date.replace("-", "")
+            appendLine("BEGIN:VEVENT")
+            appendLine("UID:hol_${dateClean}_${title.hashCode()}@bunkify.local")
+            appendLine("DTSTART;VALUE=DATE:$dateClean")
+            appendLine("SUMMARY:Holiday: $title")
+            appendLine("DESCRIPTION:University Holiday (DTU)")
+            appendLine("END:VEVENT")
+        }
+        for ((date, title, room) in examItems) {
+            val dateClean = date.replace("-", "")
+            appendLine("BEGIN:VEVENT")
+            appendLine("UID:exam_${dateClean}_${title.hashCode()}@bunkify.local")
+            appendLine("DTSTART;TZID=Asia/Kolkata:${dateClean}T100000")
+            appendLine("DTEND;TZID=Asia/Kolkata:${dateClean}T120000")
+            appendLine("SUMMARY:Exam: $title")
+            appendLine("LOCATION:$room")
             appendLine("END:VEVENT")
         }
         appendLine("END:VCALENDAR")

@@ -33,9 +33,15 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         TodoItemEntity::class,
         CommunityNoteCacheEntity::class,
         NoteDownloadEntity::class,
-        PendingNoteUploadEntity::class
+        PendingNoteUploadEntity::class,
+        NotificationHistoryEntity::class,
+        SemesterGradeRecordEntity::class,
+        CommunityClassUpdateEntity::class,
+        FriendTimetableEntity::class,
+        ExamRevisionTaskEntity::class,
+        AssignmentSubtaskEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 abstract class AttendIQDatabase : RoomDatabase() {
@@ -45,6 +51,7 @@ abstract class AttendIQDatabase : RoomDatabase() {
     abstract fun notesDao(): NotesDao
     abstract fun productivityDao(): ProductivityDao
     abstract fun communityNotesDao(): CommunityNotesDao
+    abstract fun advancedFeaturesDao(): AdvancedFeaturesDao
 
     companion object {
         const val DB_NAME = "attendiq.db"
@@ -172,6 +179,117 @@ abstract class AttendIQDatabase : RoomDatabase() {
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_pending_note_uploads_status ON pending_note_uploads (status)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_pending_note_uploads_sha256Hash ON pending_note_uploads (sha256Hash)")
+            }
+        }
+
+        /**
+         * Safe v3 -> v4 migration:
+         * Adds Notification Center history, SGPA/CGPA semester records, community class updates,
+         * friend timetable connections, exam revision tasks, and assignment subtasks.
+         * Preserves 100% of existing student records, attendance history, holidays, notes & uploads.
+         */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS notification_history (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        category TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        body TEXT NOT NULL,
+                        deepLinkRoute TEXT NOT NULL,
+                        dedupKey TEXT NOT NULL,
+                        isRead INTEGER NOT NULL,
+                        createdAt INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_notification_history_category ON notification_history (category)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_notification_history_isRead ON notification_history (isRead)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_notification_history_createdAt ON notification_history (createdAt)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_notification_history_dedupKey ON notification_history (dedupKey)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS semester_grade_records (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        semesterLabel TEXT NOT NULL,
+                        totalCredits REAL NOT NULL,
+                        sgpa REAL NOT NULL,
+                        isCurrent INTEGER NOT NULL,
+                        createdAt INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_semester_grade_records_createdAt ON semester_grade_records (createdAt)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS community_class_updates (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        sectionKey TEXT NOT NULL,
+                        subjectCode TEXT NOT NULL,
+                        eventDate TEXT NOT NULL,
+                        updateType TEXT NOT NULL,
+                        message TEXT NOT NULL,
+                        authorName TEXT NOT NULL,
+                        isMine INTEGER NOT NULL,
+                        confirmVotes INTEGER NOT NULL,
+                        disputeVotes INTEGER NOT NULL,
+                        myVote INTEGER NOT NULL,
+                        isVerifiedAdmin INTEGER NOT NULL,
+                        isWithdrawn INTEGER NOT NULL,
+                        dedupKey TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        expiresAt INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_community_class_updates_sectionKey ON community_class_updates (sectionKey)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_community_class_updates_subjectCode ON community_class_updates (subjectCode)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_community_class_updates_eventDate ON community_class_updates (eventDate)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_community_class_updates_expiresAt ON community_class_updates (expiresAt)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_community_class_updates_dedupKey ON community_class_updates (dedupKey)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS friend_timetables (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        displayLabel TEXT NOT NULL,
+                        branchSemSec TEXT NOT NULL,
+                        shareCode TEXT NOT NULL,
+                        addedAt INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS exam_revision_tasks (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        examId TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        isDone INTEGER NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        FOREIGN KEY(examId) REFERENCES examinations(id) ON DELETE CASCADE
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_exam_revision_tasks_examId ON exam_revision_tasks (examId)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS assignment_subtasks (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        assignmentId TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        isDone INTEGER NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        FOREIGN KEY(assignmentId) REFERENCES assignments(id) ON DELETE CASCADE
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_assignment_subtasks_assignmentId ON assignment_subtasks (assignmentId)")
             }
         }
     }

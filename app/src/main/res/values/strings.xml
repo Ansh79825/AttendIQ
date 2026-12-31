@@ -2,4 +2,7 @@
     <string name="app_name">Bunkify</string>
     <string name="app_tagline">Bunk Smart. Stay on Track.</string>
     <string name="widget_description">Bunkify: quick view of attendance percentage and next scheduled class</string>
+    <string name="widget_timetable_description">Bunkify: today\'s lectures, completed classes, and free periods</string>
+    <string name="widget_bunk_description">Bunkify: safe bunk count and quick attendance simulator</string>
+    <string name="qs_tile_label">Bunkify</string>
 </resources>

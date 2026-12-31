@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Celebration
@@ -29,13 +30,17 @@ import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.TrackChanges
+import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -92,6 +97,19 @@ fun ProfileScreen(
     onUpdateNotificationPrefs: (NotificationPreferenceEntity) -> Unit,
     onSetThemeMode: (String) -> Unit,
     onSetDynamicColor: (Boolean) -> Unit,
+    onSetAccentPalette: (String) -> Unit = {},
+    onSetReducedMotion: (Boolean) -> Unit = {},
+    onSetBiometricLock: (Boolean) -> Unit = {},
+    onSetQuietHours: (Boolean, String, String) -> Unit = { _, _, _ -> },
+    onSwitchProfile: (String) -> Unit = {},
+    onStartNewSemester: (String, Int, String, String, String, String, String) -> Unit = { _, _, _, _, _, _, _ -> },
+    onSyncDeviceCalendar: () -> Unit = {},
+    onClearDeviceCalendar: () -> Unit = {},
+    onOpenTools: (Int) -> Unit = {},
+    onOpenBunkPlanner: () -> Unit = {},
+    onOpenAi: () -> Unit = {},
+    onOpenWrapped: () -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
     onSetPolicyMode: (AttendancePolicyMode) -> Unit,
     onAddAssignment: (code: String, title: String, desc: String, due: String, priority: String) -> Unit,
     onToggleAssignmentDone: (String, String) -> Unit,
@@ -130,6 +148,7 @@ fun ProfileScreen(
     var showAssignmentDialog by remember { mutableStateOf(false) }
     var showExamDialog by remember { mutableStateOf(false) }
     var showHolidayDialog by remember { mutableStateOf(false) }
+    var showProfilesDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
@@ -171,6 +190,47 @@ fun ProfileScreen(
             }
         }
 
+        // Smart Companion Shortcuts Group
+        item {
+            SettingsGroupCard("Smart Companion") {
+                SettingsRow(
+                    icon = Icons.Rounded.TrendingUp,
+                    title = "Smart Bunk Planner",
+                    subtitle = "Tomorrow, Monday, date-range & end-of-sem forecast",
+                    onClick = onOpenBunkPlanner
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = "Bunkify AI Assistant",
+                    subtitle = "Instant local attendance, timetable & revision help",
+                    iconTint = Color(0xFF8B5CF6),
+                    onClick = onOpenAi
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.School,
+                    title = "Academic Tools Hub",
+                    subtitle = "Exams, CGPA, Tasks, Free Time, Friends & Updates",
+                    iconTint = AttendIQColors.TealAccent,
+                    onClick = { onOpenTools(0) }
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.Celebration,
+                    title = "Semester Wrapped",
+                    subtitle = "Shareable story cards from your real attendance",
+                    iconTint = Color(0xFFEC4899),
+                    onClick = onOpenWrapped
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.Notifications,
+                    title = "Notification Center",
+                    subtitle = "${state.unreadNotificationCount} unread notifications",
+                    iconTint = AttendIQColors.AmberAccent,
+                    showDivider = false,
+                    onClick = onOpenNotifications
+                )
+            }
+        }
+
         // Academic Settings Group
         item {
             SettingsGroupCard("Academic") {
@@ -179,6 +239,13 @@ fun ProfileScreen(
                     title = "Edit Profile",
                     subtitle = "Name, roll number, batch & teaching dates",
                     onClick = { showEditProfile = true }
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.Layers,
+                    title = "Semester Archive & Profiles",
+                    subtitle = "${state.allProfiles.size} profile(s) saved without mixing records",
+                    iconTint = Color(0xFF0EA5E9),
+                    onClick = { showProfilesDialog = true }
                 )
                 SettingsRow(
                     icon = Icons.AutoMirrored.Rounded.MenuBook,
@@ -207,7 +274,7 @@ fun ProfileScreen(
 
         // Preferences Group
         item {
-            SettingsGroupCard("Preferences") {
+            SettingsGroupCard("Preferences & Privacy") {
                 SettingsRow(
                     icon = Icons.Rounded.NotificationsActive,
                     title = "Notification Settings",
@@ -217,17 +284,43 @@ fun ProfileScreen(
                 SettingsRow(
                     icon = Icons.Rounded.Palette,
                     title = "Appearance & Theme",
-                    subtitle = "${state.preferences.darkMode.lowercase().replaceFirstChar { it.uppercase() }} mode${if (state.preferences.dynamicColor) " • Dynamic color" else ""}",
+                    subtitle = "${state.preferences.darkMode.lowercase().replaceFirstChar { it.uppercase() }} • ${state.preferences.accentPalette.lowercase().replaceFirstChar { it.uppercase() }}",
                     iconTint = Color(0xFF8B5CF6),
-                    showDivider = false,
                     onClick = { showThemeDialog = true }
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.Fingerprint,
+                    title = "Biometric App Lock",
+                    subtitle = if (state.preferences.biometricLockEnabled) "Enabled (fingerprint / device PIN)" else "Optional privacy lock disabled",
+                    iconTint = AttendIQColors.TealAccent,
+                    showDivider = false,
+                    trailing = {
+                        Switch(
+                            checked = state.preferences.biometricLockEnabled,
+                            onCheckedChange = onSetBiometricLock
+                        )
+                    }
                 )
             }
         }
 
         // Data Backup & Sync Group
         item {
-            SettingsGroupCard("Data Backup & Sync") {
+            SettingsGroupCard("Calendar, Backup & Sync") {
+                SettingsRow(
+                    icon = Icons.Rounded.CalendarMonth,
+                    title = "Sync to Device / Google Calendar",
+                    subtitle = "Adds [Bunkify] lectures, holidays & exams safely",
+                    iconTint = AttendIQColors.AmberAccent,
+                    onClick = onSyncDeviceCalendar
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.DeleteForever,
+                    title = "Remove Bunkify Calendar Events",
+                    subtitle = "Leaves all unrelated personal events untouched",
+                    iconTint = AttendIQColors.NeutralGrey,
+                    onClick = onClearDeviceCalendar
+                )
                 SettingsRow(
                     icon = Icons.Rounded.CloudSync,
                     title = "Cloud Sync Status",
@@ -267,7 +360,7 @@ fun ProfileScreen(
                 SettingsRow(
                     icon = Icons.Rounded.Info,
                     title = "Bunkify",
-                    subtitle = "Version 4.0.0 • Bunk Smart. Stay on Track.",
+                    subtitle = "Version 5.0.0 • Bunk Smart. Stay on Track.",
                     onClick = { showAboutDialog = true }
                 )
                 SettingsRow(
@@ -446,19 +539,77 @@ fun ProfileScreen(
             title = { Text("Appearance & Theme") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Theme Mode", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("SYSTEM", "LIGHT", "DARK").forEach { mode ->
+                        listOf("SYSTEM", "LIGHT", "DARK", "AMOLED").forEach { mode ->
                             FilterChip(
                                 selected = state.preferences.darkMode == mode,
                                 onClick = { onSetThemeMode(mode) },
-                                label = { Text(mode.lowercase().replaceFirstChar { it.uppercase() }) }
+                                label = { Text(if (mode == "AMOLED") "AMOLED" else mode.lowercase().replaceFirstChar { it.uppercase() }) }
+                            )
+                        }
+                    }
+                    Text("Accent Color", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AttendIQColors.AccentPalettes.forEach { pal ->
+                            FilterChip(
+                                selected = state.preferences.accentPalette == pal.key,
+                                onClick = { onSetAccentPalette(pal.key) },
+                                label = { Text(pal.label) }
                             )
                         }
                     }
                     SwitchRow("Dynamic wallpaper colors", state.preferences.dynamicColor) { onSetDynamicColor(it) }
+                    SwitchRow("Reduced motion (accessibility)", state.preferences.reducedMotion) { onSetReducedMotion(it) }
                 }
             },
             confirmButton = { TextButton(onClick = { showThemeDialog = false }) { Text("Done") } }
+        )
+    }
+
+    if (showProfilesDialog && profile != null) {
+        var newSession by remember { mutableStateOf("Odd Semester 2027-28") }
+        var newSem by remember { mutableStateOf(((profile.semesterNumber + 1).coerceAtMost(8)).toString()) }
+        var newSec by remember { mutableStateOf(profile.sectionName) }
+        var newBatch by remember { mutableStateOf(profile.labBatch) }
+        AlertDialog(
+            onDismissRequest = { showProfilesDialog = false },
+            title = { Text("Semester Archive & Profiles") },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Switch between saved profiles or archive the current semester and start fresh.", style = MaterialTheme.typography.bodySmall)
+                    state.allProfiles.forEach { p ->
+                        OutlinedButton(
+                            onClick = { onSwitchProfile(p.id); showProfilesDialog = false },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("${if (p.isActive) "✓ " else ""}${p.sessionName} • ${p.branchCode} S${p.semesterNumber}${p.sectionName}")
+                        }
+                    }
+                    Text("Start New Semester (Archives Current)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(value = newSession, onValueChange = { newSession = it }, label = { Text("Session Name") }, singleLine = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(value = newSem, onValueChange = { newSem = it.filter(Char::isDigit) }, label = { Text("Sem") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(value = newSec, onValueChange = { newSec = it }, label = { Text("Sec") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(value = newBatch, onValueChange = { newBatch = it }, label = { Text("Batch") }, modifier = Modifier.weight(1f), singleLine = true)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    onStartNewSemester(
+                        profile.branchCode,
+                        newSem.toIntOrNull() ?: profile.semesterNumber,
+                        newSec.ifBlank { "A" },
+                        newBatch.ifBlank { "G1" },
+                        "2027-08-01",
+                        "2027-11-30",
+                        newSession.ifBlank { "New Semester" }
+                    )
+                    showProfilesDialog = false
+                }) { Text("Archive & Start") }
+            },
+            dismissButton = { TextButton(onClick = { showProfilesDialog = false }) { Text("Close") } }
         )
     }
 
@@ -496,7 +647,7 @@ fun ProfileScreen(
             title = { Text("About Bunkify") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Version 4.0.0 — Bunk Smart. Stay on Track.", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("Version 5.0.0 — Bunk Smart. Stay on Track.", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Text("A youthful, offline-first attendance tracker, Bunk Simulator, and community notes companion designed for college students.", style = MaterialTheme.typography.bodySmall)
                     Text("All personal attendance data is self-reported and stored locally on your device. Bunkify is not affiliated with or officially endorsed by DTU.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

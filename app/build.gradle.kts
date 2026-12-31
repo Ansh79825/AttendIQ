@@ -14,8 +14,8 @@ android {
         applicationId = "com.attendiq.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 5
-        versionName = "4.0.0"
+        versionCode = 6
+        versionName = "5.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -62,6 +62,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.biometric)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

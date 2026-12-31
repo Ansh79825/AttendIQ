@@ -3,22 +3,29 @@ package com.attendiq.app
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Analytics
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -30,6 +37,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,12 +57,18 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.attendiq.app.feature.ai.BunkifyAiScreen
 import com.attendiq.app.feature.analytics.AnalyticsScreen
 import com.attendiq.app.feature.attendance.AttendanceActionSheet
+import com.attendiq.app.feature.bunkplanner.BunkPlannerScreen
 import com.attendiq.app.feature.dashboard.DashboardScreen
 import com.attendiq.app.feature.notes.NotesScreen
+import com.attendiq.app.feature.notifications.NotificationCenterScreen
 import com.attendiq.app.feature.onboarding.OnboardingScreen
 import com.attendiq.app.feature.profile.ProfileScreen
+import com.attendiq.app.feature.tools.AcademicToolsScreen
+import com.attendiq.app.feature.wrapped.SemesterWrappedScreen
+import com.attendiq.app.security.BiometricLockManager
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import com.attendiq.app.feature.splash.WelcomeSplashScreen
@@ -72,7 +88,7 @@ private enum class TopTab(val route: String, val label: String, val icon: ImageV
 }
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -82,7 +98,9 @@ class MainActivity : ComponentActivity() {
 
             AttendIQTheme(
                 darkThemeMode = state.preferences.darkMode,
-                dynamicColor = state.preferences.dynamicColor
+                dynamicColor = state.preferences.dynamicColor,
+                accentPalette = state.preferences.accentPalette,
+                reducedMotion = state.preferences.reducedMotion
             ) {
                 AttendIQRoot(state = state, viewModel = viewModel)
             }
@@ -123,6 +141,49 @@ private fun AttendIQMainContent(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) viewModel.scheduleNotifications()
+    }
+
+    val calendarPermLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        if (results.values.all { it }) viewModel.syncToDeviceCalendar()
+        else viewModel.showMessage("Calendar permission denied — you can still export .ICS files anytime.")
+    }
+
+    val activity = LocalContext.current as? FragmentActivity
+    var biometricUnlocked by remember { mutableStateOf(false) }
+    var biometricError by remember { mutableStateOf<String?>(null) }
+
+    if (state.preferences.biometricLockEnabled && !biometricUnlocked && activity != null && BiometricLockManager.canAuthenticate(activity)) {
+        LaunchedEffect(Unit) {
+            BiometricLockManager.promptUnlock(
+                activity = activity,
+                onSuccess = { biometricUnlocked = true; biometricError = null },
+                onError = { biometricError = it }
+            )
+        }
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(32.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(Icons.Rounded.Fingerprint, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(64.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+                Text("Bunkify is Locked", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(biometricError ?: "Authenticate to access your private attendance & notes.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.height(20.dp))
+                Button(onClick = {
+                    BiometricLockManager.promptUnlock(
+                        activity = activity,
+                        onSuccess = { biometricUnlocked = true; biometricError = null },
+                        onError = { biometricError = it }
+                    )
+                }) { Text("Unlock") }
+            }
+        }
+        return
     }
 
     LaunchedEffect(state.profile?.onboardingCompleted) {
@@ -232,7 +293,13 @@ private fun AttendIQMainContent(
                         navController.navigate("notes")
                     },
                     onOpenAnalytics = { navController.navigate(TopTab.ANALYTICS.route) },
-                    onOpenCalendar = { navController.navigate(TopTab.CALENDAR.route) }
+                    onOpenCalendar = { navController.navigate(TopTab.CALENDAR.route) },
+                    onOpenBunkPlanner = { navController.navigate("bunk_planner") },
+                    onOpenAi = { navController.navigate("ai") },
+                    onOpenTools = { tabIdx -> navController.navigate("tools/$tabIdx") },
+                    onOpenNotifications = { navController.navigate("notifications") },
+                    onOpenWrapped = { navController.navigate("wrapped") },
+                    onUpdateHiddenCards = { viewModel.setHiddenDashboardCards(it) }
                 )
             }
             composable(TopTab.CALENDAR.route) {
@@ -282,7 +349,74 @@ private fun AttendIQMainContent(
                 )
             }
             composable(TopTab.ANALYTICS.route) {
-                AnalyticsScreen(state = state)
+                AnalyticsScreen(
+                    state = state,
+                    onOpenBunkPlanner = { navController.navigate("bunk_planner") },
+                    onOpenWrapped = { navController.navigate("wrapped") }
+                )
+            }
+            composable("bunk_planner") {
+                BunkPlannerScreen(
+                    state = state,
+                    onBack = { navController.popBackStack() },
+                    onOpenSubject = { code -> navController.navigate("subject/$code") }
+                )
+            }
+            composable("ai") {
+                BunkifyAiScreen(
+                    state = state,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable("tools/{tab}") { entry ->
+                val tabIdx = entry.arguments?.getString("tab")?.toIntOrNull() ?: 0
+                AcademicToolsScreen(
+                    state = state,
+                    initialTab = tabIdx,
+                    onBack = { navController.popBackStack() },
+                    onMessage = { viewModel.showMessage(it) },
+                    onAddExam = { c, t, ty, d, s, r, n -> viewModel.addExam(c, t, ty, d, s, r, n) },
+                    onDeleteExam = { viewModel.deleteExam(it) },
+                    onAddRevisionTask = { exId, title -> viewModel.addRevisionTask(exId, title) },
+                    onToggleRevisionTask = { id, done -> viewModel.toggleRevisionTask(id, done) },
+                    onAddAssignment = { c, t, d, due, p -> viewModel.addAssignment(c, t, d, due, p) },
+                    onToggleAssignmentStatus = { id, st -> viewModel.updateAssignmentStatus(id, st) },
+                    onDeleteAssignment = { viewModel.deleteAssignment(it) },
+                    onAddSubtask = { aId, title -> viewModel.addAssignmentSubtask(aId, title) },
+                    onToggleSubtask = { id, done -> viewModel.toggleAssignmentSubtask(id, done) },
+                    onSaveGradeRecord = { lbl, cr, sg -> viewModel.saveGradeRecord(lbl, cr, sg) },
+                    onDeleteGradeRecord = { viewModel.deleteGradeRecord(it) },
+                    onSubmitClassUpdate = { c, d, ty, msg -> viewModel.submitClassUpdate(c, d, ty, msg) },
+                    onVoteClassUpdate = { item, v -> viewModel.voteClassUpdate(item, v) },
+                    onWithdrawClassUpdate = { viewModel.withdrawClassUpdate(it) },
+                    onAddFriendCode = { viewModel.addFriendTimetable(it) },
+                    onRemoveFriend = { viewModel.removeFriendTimetable(it) }
+                )
+            }
+            composable("wrapped") {
+                state.semesterWrapped?.let { stats ->
+                    SemesterWrappedScreen(
+                        stats = stats,
+                        onClose = { navController.popBackStack() }
+                    )
+                }
+            }
+            composable("notifications") {
+                NotificationCenterScreen(
+                    state = state,
+                    onBack = { navController.popBackStack() },
+                    onMarkRead = { viewModel.markNotificationRead(it) },
+                    onMarkAllRead = { viewModel.markAllNotificationsRead() },
+                    onClearAll = { viewModel.clearNotificationHistory() },
+                    onOpenRoute = { route ->
+                        when (route) {
+                            "calendar" -> navController.navigate(TopTab.CALENDAR.route)
+                            "tools" -> navController.navigate("tools/5")
+                            "notes" -> navController.navigate("notes")
+                            else -> navController.navigate(TopTab.HOME.route)
+                        }
+                    }
+                )
             }
             composable(TopTab.PROFILE.route) {
                 ProfileScreen(
@@ -291,6 +425,23 @@ private fun AttendIQMainContent(
                     onUpdateNotificationPrefs = { viewModel.saveNotificationPrefs(it) },
                     onSetThemeMode = { viewModel.setThemeMode(it) },
                     onSetDynamicColor = { viewModel.setDynamicColor(it) },
+                    onSetAccentPalette = { viewModel.setAccentPalette(it) },
+                    onSetReducedMotion = { viewModel.setReducedMotion(it) },
+                    onSetBiometricLock = { viewModel.setBiometricLock(it) },
+                    onSetQuietHours = { en, s, e -> viewModel.setQuietHours(en, s, e) },
+                    onSwitchProfile = { viewModel.switchProfile(it) },
+                    onStartNewSemester = { br, sm, sc, bt, st, en, name ->
+                        viewModel.startNewSemesterProfile(br, sm, sc, bt, st, en, name)
+                    },
+                    onSyncDeviceCalendar = {
+                        calendarPermLauncher.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR))
+                    },
+                    onClearDeviceCalendar = { viewModel.clearBunkifyCalendarEvents() },
+                    onOpenTools = { tabIdx -> navController.navigate("tools/$tabIdx") },
+                    onOpenBunkPlanner = { navController.navigate("bunk_planner") },
+                    onOpenAi = { navController.navigate("ai") },
+                    onOpenWrapped = { navController.navigate("wrapped") },
+                    onOpenNotifications = { navController.navigate("notifications") },
                     onSetPolicyMode = { viewModel.setPolicyMode(it) },
                     onAddAssignment = { c, t, d, due, p -> viewModel.addAssignment(c, t, d, due, p) },
                     onToggleAssignmentDone = { id, st -> viewModel.updateAssignmentStatus(id, st) },

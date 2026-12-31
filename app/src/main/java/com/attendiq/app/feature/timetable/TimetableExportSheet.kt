@@ -21,11 +21,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -66,7 +68,9 @@ fun TimetableExportSheet(
 ) {
     val context = LocalContext.current
     var pdfFile by remember { mutableStateOf<File?>(null) }
+    var pngFile by remember { mutableStateOf<File?>(null) }
     var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var darkExport by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     val saveLauncher = rememberLauncherForActivityResult(
@@ -80,14 +84,16 @@ fun TimetableExportSheet(
         }
     }
 
-    LaunchedEffect(profile, slots, holidaysInSession) {
+    LaunchedEffect(profile, slots, holidaysInSession, darkExport) {
         withContext(Dispatchers.IO) {
             runCatching {
-                val file = TimetablePdfGenerator.generatePdf(context, profile, slots, subjectColors, holidaysInSession)
+                val file = TimetablePdfGenerator.generatePdf(context, profile, slots, subjectColors, holidaysInSession, darkExport)
+                val png = TimetablePdfGenerator.generatePng(context, profile, slots, subjectColors, holidaysInSession, darkExport)
                 val bmp = TimetablePdfGenerator.renderPreviewBitmap(file)
-                file to bmp
-            }.onSuccess { (f, b) ->
+                Triple(file, png, bmp)
+            }.onSuccess { (f, p, b) ->
                 pdfFile = f
+                pngFile = p
                 previewBitmap = b
             }.onFailure {
                 errorMsg = it.message ?: "PDF generation failed"
@@ -103,12 +109,16 @@ fun TimetableExportSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Personalized Timetable PDF", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text("Personalized Timetable Export", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             Text(
-                "A4 Landscape • ${slots.map { it.subjectCode }.distinct().size} enrolled subjects • ${holidaysInSession.size} DTU holidays included • Generated 100% offline.",
+                "A4 Landscape PDF & Hi-Res PNG • ${slots.map { it.subjectCode }.distinct().size} subjects • ${holidaysInSession.size} DTU holidays.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = !darkExport, onClick = { darkExport = false }, label = { Text("Light Theme") })
+                FilterChip(selected = darkExport, onClick = { darkExport = true }, label = { Text("Dark Theme") })
+            }
 
             Surface(
                 modifier = Modifier.fillMaxWidth().aspectRatio(842f / 595f).clip(RoundedCornerShape(12.dp)),
@@ -149,7 +159,15 @@ fun TimetableExportSheet(
                 ) {
                     Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Share")
+                    Text("Share PDF")
+                }
+                OutlinedButton(
+                    enabled = pngFile != null,
+                    onClick = { pngFile?.let { TimetablePdfGenerator.sharePng(context, it) } }
+                ) {
+                    Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Share PNG")
                 }
                 OutlinedButton(
                     enabled = pdfFile != null,

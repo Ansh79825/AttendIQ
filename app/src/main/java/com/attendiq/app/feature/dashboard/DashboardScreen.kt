@@ -29,18 +29,29 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.EventBusy
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MeetingRoom
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Badge
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,6 +70,7 @@ import com.attendiq.app.AttendIQUiState
 import com.attendiq.app.R
 import com.attendiq.core.common.AttendanceCalculationEngine
 import com.attendiq.core.common.CampusClock
+import com.attendiq.core.common.FreePeriodFinder
 import com.attendiq.core.designsystem.AnimatedAttendanceRing
 import com.attendiq.core.designsystem.AnimatedSegmentedControl
 import com.attendiq.core.designsystem.AttendIQColors
@@ -70,11 +82,15 @@ import com.attendiq.core.designsystem.SectionHeader
 import com.attendiq.core.designsystem.SemesterProgressStrip
 import com.attendiq.core.designsystem.ShortcutCard
 import com.attendiq.core.model.AttendanceStatus
+import com.attendiq.core.model.DashboardCardId
+import com.attendiq.core.model.HeatmapIntensity
 import com.attendiq.core.model.LectureInstanceModel
 import com.attendiq.core.model.LectureLifecycle
+import androidx.compose.runtime.mutableStateOf
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     state: AttendIQUiState,
@@ -83,7 +99,13 @@ fun DashboardScreen(
     onOpenSubject: (String) -> Unit,
     onOpenNotes: () -> Unit,
     onOpenAnalytics: () -> Unit,
-    onOpenCalendar: () -> Unit
+    onOpenCalendar: () -> Unit,
+    onOpenBunkPlanner: () -> Unit = {},
+    onOpenAi: () -> Unit = {},
+    onOpenTools: (Int) -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
+    onOpenWrapped: () -> Unit = {},
+    onUpdateHiddenCards: (Set<String>) -> Unit = {}
 ) {
     val profile = state.profile
     val hour = state.nowDateTime.hour
@@ -108,6 +130,11 @@ fun DashboardScreen(
     val nextHoliday = state.holidays.firstOrNull { !CampusClock.parseDate(it.date).isBefore(today) }
     val nextExam = state.exams.firstOrNull { !CampusClock.parseDate(it.examDate).isBefore(today) }
     var scheduleTab by remember { mutableIntStateOf(0) } // 0 = Today, 1 = Tomorrow
+    var showCustomizeSheet by remember { mutableStateOf(false) }
+    val hiddenCards = remember(state.preferences.hiddenDashboardCardsCsv) {
+        state.preferences.hiddenDashboardCardsCsv.split(",").filter { it.isNotBlank() }.toSet()
+    }
+    fun isVisible(id: DashboardCardId): Boolean = id.essential || id.name !in hiddenCards
     val displayedClasses = if (scheduleTab == 0) state.todayClasses else state.tomorrowClasses
 
     LazyColumn(
@@ -141,12 +168,24 @@ fun DashboardScreen(
                 }
                 if (state.attendanceStreak > 0) {
                     Surface(shape = RoundedCornerShape(999.dp), color = AttendIQColors.WarningAmberContainer) {
-                        Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = AttendIQColors.WarningAmber, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(3.dp))
-                            Text("${state.attendanceStreak}", style = MaterialTheme.typography.labelLarge, color = Color(0xFF92400E), fontWeight = FontWeight.ExtraBold)
+                        Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = AttendIQColors.WarningAmber, modifier = Modifier.size(15.dp))
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Text("${state.attendanceStreak}", style = MaterialTheme.typography.labelMedium, color = Color(0xFF92400E), fontWeight = FontWeight.ExtraBold)
                         }
                     }
+                }
+                IconButton(onClick = onOpenNotifications, modifier = Modifier.size(38.dp)) {
+                    BadgedBox(badge = {
+                        if (state.unreadNotificationCount > 0) {
+                            Badge { Text(state.unreadNotificationCount.coerceAtMost(9).toString()) }
+                        }
+                    }) {
+                        Icon(Icons.Rounded.Notifications, contentDescription = "Notifications")
+                    }
+                }
+                IconButton(onClick = { showCustomizeSheet = true }, modifier = Modifier.size(36.dp)) {
+                    Icon(Icons.Rounded.Tune, contentDescription = "Customize Dashboard")
                 }
             }
         }
@@ -261,33 +300,134 @@ fun DashboardScreen(
             }
         }
 
-        // 5. Responsive 3-Column Shortcut Grid (no clipped horizontal chips!)
-        item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ShortcutCard(
-                    icon = Icons.Rounded.AutoAwesome,
-                    title = "Bunk Sim",
-                    subtitle = "What-if plan",
-                    accent = Color(0xFF6366F1),
-                    onClick = onOpenAnalytics,
-                    modifier = Modifier.weight(1f)
-                )
-                ShortcutCard(
-                    icon = Icons.Rounded.EditNote,
-                    title = "Notes",
-                    subtitle = "${state.notes.size} saved",
-                    accent = AttendIQColors.TealAccent,
-                    onClick = onOpenNotes,
-                    modifier = Modifier.weight(1f)
-                )
-                ShortcutCard(
-                    icon = Icons.Rounded.CalendarMonth,
-                    title = "Timetable",
-                    subtitle = "PDF export",
-                    accent = AttendIQColors.AmberAccent,
-                    onClick = onOpenCalendar,
-                    modifier = Modifier.weight(1f)
-                )
+        // 5. Bento Quick Actions Grid (2 clean rows of 3)
+        if (isVisible(DashboardCardId.QUICK_ACTIONS)) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ShortcutCard(
+                            icon = Icons.Rounded.TrendingUp,
+                            title = "Bunk Plan",
+                            subtitle = "Can I skip?",
+                            accent = Color(0xFF6366F1),
+                            onClick = onOpenBunkPlanner,
+                            modifier = Modifier.weight(1f)
+                        )
+                        ShortcutCard(
+                            icon = Icons.Rounded.AutoAwesome,
+                            title = "Bunkify AI",
+                            subtitle = "Ask anything",
+                            accent = Color(0xFF8B5CF6),
+                            onClick = onOpenAi,
+                            modifier = Modifier.weight(1f)
+                        )
+                        ShortcutCard(
+                            icon = Icons.Rounded.EditNote,
+                            title = "Notes",
+                            subtitle = "${state.notes.size} saved",
+                            accent = AttendIQColors.TealAccent,
+                            onClick = onOpenNotes,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ShortcutCard(
+                            icon = Icons.Rounded.School,
+                            title = "Tools",
+                            subtitle = "Exams & GPA",
+                            accent = AttendIQColors.AmberAccent,
+                            onClick = { onOpenTools(0) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        ShortcutCard(
+                            icon = Icons.Rounded.Groups,
+                            title = "Updates",
+                            subtitle = "${state.classUpdates.size} live",
+                            accent = Color(0xFF0EA5E9),
+                            onClick = { onOpenTools(5) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        ShortcutCard(
+                            icon = Icons.Rounded.Celebration,
+                            title = "Wrapped",
+                            subtitle = "Term recap",
+                            accent = Color(0xFFEC4899),
+                            onClick = onOpenWrapped,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+        }
+
+        // 5b. Smart Heatmap Preview Strip
+        if (isVisible(DashboardCardId.HEATMAP_PREVIEW)) {
+            state.heatmapAnalytics?.let { hm ->
+                val recentCells = hm.cells.takeLast(14)
+                if (recentCells.isNotEmpty()) {
+                    item {
+                        CleanCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenAnalytics) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Attendance Heatmap", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                    Text("Streak ${hm.currentStreakDays}d • View all →", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                }
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    recentCells.forEach { c ->
+                                        val col = when (c.intensity) {
+                                            HeatmapIntensity.FULL_ATTENDED -> AttendIQColors.SafeGreen
+                                            HeatmapIntensity.PARTIAL -> AttendIQColors.SafeGreenLight
+                                            HeatmapIntensity.MISSED -> AttendIQColors.DangerRed
+                                            HeatmapIntensity.PENDING_ONLY -> AttendIQColors.WarningAmber
+                                            HeatmapIntensity.HOLIDAY -> Color(0xFF94A3B8)
+                                            HeatmapIntensity.NONE -> MaterialTheme.colorScheme.surfaceVariant
+                                        }
+                                        Box(modifier = Modifier.size(16.dp).clip(RoundedCornerShape(4.dp)).background(col))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5c. Free-Period Radar Card
+        if (isVisible(DashboardCardId.FREE_PERIOD)) {
+            state.freePeriodAnalysis?.let { fp ->
+                if (fp.currentFreePeriod != null || fp.nextFreePeriod != null) {
+                    item {
+                        CleanCard(modifier = Modifier.fillMaxWidth(), onClick = { onOpenTools(3) }) {
+                            Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Schedule, contentDescription = null, tint = AttendIQColors.TealAccent, modifier = Modifier.size(22.dp))
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    val label = if (fp.currentFreePeriod != null) "Free period right now!"
+                                    else "Next free period: ${fp.nextFreePeriod!!.startTime}–${fp.nextFreePeriod!!.endTime}"
+                                    Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                    Text("Total free time today: ${FreePeriodFinder.formatDuration(fp.totalFreeMinutes)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5d. Community Updates Preview
+        if (isVisible(DashboardCardId.COMMUNITY_PREVIEW) && state.classUpdates.isNotEmpty()) {
+            val latest = state.classUpdates.first()
+            item {
+                CleanCard(modifier = Modifier.fillMaxWidth(), onClick = { onOpenTools(5) }) {
+                    Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Groups, contentDescription = null, tint = Color(0xFF0EA5E9), modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Section update • ${latest.subjectCode}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                            Text(latest.message.ifBlank { latest.updateType }, style = MaterialTheme.typography.bodySmall, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
             }
         }
 
@@ -394,7 +534,7 @@ fun DashboardScreen(
             }
             nextExam?.let { ex ->
                 item {
-                    CleanCard(modifier = Modifier.fillMaxWidth()) {
+                    CleanCard(modifier = Modifier.fillMaxWidth(), onClick = { onOpenTools(0) }) {
                         Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.width(12.dp))
@@ -403,6 +543,25 @@ fun DashboardScreen(
                                 Text("${CampusClock.formatDisplayDate(ex.examDate)} • ${ex.room}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showCustomizeSheet) {
+        ModalBottomSheet(onDismissRequest = { showCustomizeSheet = false }) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Customize Dashboard", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                Text("Show or hide optional bento cards. Core attendance & class cards stay pinned.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DashboardCardId.entries.filter { !it.essential }.forEach { cardId ->
+                    val shown = cardId.name !in hiddenCards
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(cardId.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                        Switch(checked = shown, onCheckedChange = { checked ->
+                            val next = if (checked) hiddenCards - cardId.name else hiddenCards + cardId.name
+                            onUpdateHiddenCards(next)
+                        })
                     }
                 }
             }

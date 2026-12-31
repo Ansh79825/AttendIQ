@@ -62,7 +62,7 @@ fun healthColor(health: AttendanceHealth): Color = when (health) {
 
 @Composable
 fun healthContainerColor(health: AttendanceHealth): Color {
-    val dark = isSystemInDarkTheme()
+    val dark = LocalIsDarkTheme.current
     return when (health) {
         AttendanceHealth.SAFE -> if (dark) AttendIQColors.SafeGreenDarkContainer else AttendIQColors.SafeGreenContainer
         AttendanceHealth.WARNING -> if (dark) AttendIQColors.WarningAmberDarkContainer else AttendIQColors.WarningAmberContainer
@@ -373,7 +373,7 @@ fun HealthStatusBadge(
 
 @Composable
 fun AttendanceStatusChip(status: AttendanceStatus, modifier: Modifier = Modifier) {
-    val dark = isSystemInDarkTheme()
+    val dark = LocalIsDarkTheme.current
     val (bg, fg, icon) = when (status) {
         AttendanceStatus.ATTENDED -> Triple(if (dark) AttendIQColors.SafeGreenDarkContainer else AttendIQColors.SafeGreenContainer, AttendIQColors.SafeGreen, Icons.Rounded.CheckCircle)
         AttendanceStatus.BUNKED, AttendanceStatus.ABSENT -> Triple(if (dark) AttendIQColors.DangerRedDarkContainer else AttendIQColors.DangerRedContainer, AttendIQColors.DangerRed, Icons.Rounded.Cancel)

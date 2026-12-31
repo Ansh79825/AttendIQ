@@ -71,6 +71,8 @@ class AttendIQWidgetProvider : AppWidgetProvider() {
                 }
                 context.sendBroadcast(intent)
             }
+            TodaysTimetableWidgetProvider.refresh(context)
+            BunkPlannerWidgetProvider.refresh(context)
         }
     }
 }

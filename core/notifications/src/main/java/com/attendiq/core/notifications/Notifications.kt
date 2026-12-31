@@ -224,6 +224,21 @@ class LectureAlarmReceiver : BroadcastReceiver() {
         runCatching {
             NotificationManagerCompat.from(context).notify(notifId, builder.build())
         }
+        val pending = goAsync()
+        val entryPoint = EntryPointAccessors.fromApplication(context.applicationContext, NotificationEntryPoint::class.java)
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                entryPoint.repository().logNotification(
+                    category = if (phase == "POST") "ATTENDANCE" else "LECTURE",
+                    title = title,
+                    body = body,
+                    deepLinkRoute = if (phase == "POST") "home" else "calendar",
+                    dedupKey = "${phase}_$instanceId"
+                )
+            } finally {
+                pending.finish()
+            }
+        }
     }
 
     private fun actionIntent(
@@ -325,6 +340,13 @@ class DailyAcademicSummaryWorker(
             .build()
 
         runCatching { NotificationManagerCompat.from(applicationContext).notify(9001, notif) }
+        repo.logNotification(
+            category = "SUMMARY",
+            title = "Bunkify • Today's Schedule",
+            body = text,
+            deepLinkRoute = "calendar",
+            dedupKey = "DAILY_SUMMARY_$todayIso"
+        )
         return Result.success()
     }
 }

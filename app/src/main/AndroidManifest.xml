@@ -2,6 +2,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
 
     <application
         android:name=".AttendIQApp"
@@ -33,7 +35,8 @@
 
         <receiver
             android:name=".widget.AttendIQWidgetProvider"
-            android:exported="false">
+            android:exported="false"
+            android:label="Bunkify • Next Class &amp; Attendance">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -41,5 +44,40 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/attendiq_widget_info" />
         </receiver>
+
+        <receiver
+            android:name=".widget.TodaysTimetableWidgetProvider"
+            android:exported="false"
+            android:label="Bunkify • Today's Timetable">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_timetable_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.BunkPlannerWidgetProvider"
+            android:exported="false"
+            android:label="Bunkify • Bunk Planner">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_bunk_planner_info" />
+        </receiver>
+
+        <service
+            android:name=".widget.BunkifyQuickSettingsTile"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_monochrome"
+            android:label="@string/qs_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

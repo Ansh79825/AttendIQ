@@ -5,27 +5,34 @@ import com.attendiq.core.common.AttendanceCalculationEngine
 import com.attendiq.core.common.CampusClock
 import com.attendiq.core.database.AcademicProfileEntity
 import com.attendiq.core.database.AcademicSessionEntity
+import com.attendiq.core.database.AdvancedFeaturesDao
 import com.attendiq.core.database.AmbiguityFlagEntity
 import com.attendiq.core.database.AssignmentEntity
+import com.attendiq.core.database.AssignmentSubtaskEntity
 import com.attendiq.core.database.AttachmentEntity
 import com.attendiq.core.database.AttendanceBaselineEntity
 import com.attendiq.core.database.AttendanceRecordEntity
 import com.attendiq.core.database.BranchEntity
 import com.attendiq.core.database.CatalogDao
+import com.attendiq.core.database.CommunityClassUpdateEntity
 import com.attendiq.core.database.CommunityReportEntity
+import com.attendiq.core.database.ExamRevisionTaskEntity
 import com.attendiq.core.database.ExaminationEntity
 import com.attendiq.core.database.FacultyEntity
+import com.attendiq.core.database.FriendTimetableEntity
 import com.attendiq.core.database.HolidayEntity
 import com.attendiq.core.database.LabBatchEntity
 import com.attendiq.core.database.LectureDao
 import com.attendiq.core.database.LectureInstanceEntity
 import com.attendiq.core.database.LectureNoteEntity
 import com.attendiq.core.database.NotesDao
+import com.attendiq.core.database.NotificationHistoryEntity
 import com.attendiq.core.database.NotificationPreferenceEntity
 import com.attendiq.core.database.ProductivityDao
 import com.attendiq.core.database.ProfileDao
 import com.attendiq.core.database.SectionEntity
 import com.attendiq.core.database.SemesterEntity
+import com.attendiq.core.database.SemesterGradeRecordEntity
 import com.attendiq.core.database.StudentEntity
 import com.attendiq.core.database.SubjectEntity
 import com.attendiq.core.database.TimetableSlotEntity
@@ -43,6 +50,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -58,7 +66,8 @@ class AttendIQRepository @Inject constructor(
     private val catalogDao: CatalogDao,
     private val lectureDao: LectureDao,
     private val notesDao: NotesDao,
-    private val productivityDao: ProductivityDao
+    private val productivityDao: ProductivityDao,
+    private val advancedDao: AdvancedFeaturesDao
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -741,7 +750,124 @@ class AttendIQRepository @Inject constructor(
         lectureDao.clearAllAttendance()
         lectureDao.clearAllInstances()
         profileDao.deleteAllStudents()
+        advancedDao.clearAllNotifications()
     }
+
+    // ---- Multi-Profile & Semester Archive ----
+    fun observeAllProfiles(): Flow<List<AcademicProfileEntity>> = profileDao.observeAllProfiles()
+
+    suspend fun switchActiveProfile(profileId: String) = withContext(Dispatchers.IO) {
+        val all = profileDao.observeAllProfiles().first()
+        val target = all.firstOrNull { it.id == profileId } ?: return@withContext
+        profileDao.deactivateAllProfiles()
+        profileDao.upsertProfile(target.copy(isActive = true, updatedAt = System.currentTimeMillis()))
+    }
+
+    suspend fun createArchivedAndNewProfile(newProfile: StudentProfileModel) = withContext(Dispatchers.IO) {
+        profileDao.deactivateAllProfiles()
+        saveProfileAndGenerateSchedule(
+            newProfile.copy(id = "profile_${UUID.randomUUID().toString().take(8)}"),
+            preservePastMarkedRecords = true
+        )
+    }
+
+    // ---- Notification Center History ----
+    fun observeNotifications(): Flow<List<NotificationHistoryEntity>> = advancedDao.observeNotifications()
+    fun observeUnreadNotificationCount(): Flow<Int> = advancedDao.observeUnreadNotificationCount()
+
+    suspend fun logNotification(
+        category: String,
+        title: String,
+        body: String,
+        deepLinkRoute: String = "home",
+        dedupKey: String = "${category}_${title}_${CampusClock.today()}"
+    ) = withContext(Dispatchers.IO) {
+        advancedDao.insertNotification(
+            NotificationHistoryEntity(
+                id = "ntf_${UUID.randomUUID().toString().take(10)}",
+                category = category,
+                title = title,
+                body = body,
+                deepLinkRoute = deepLinkRoute,
+                dedupKey = dedupKey
+            )
+        )
+    }
+
+    suspend fun markNotificationRead(id: String) = advancedDao.markNotificationRead(id)
+    suspend fun markAllNotificationsRead() = advancedDao.markAllNotificationsRead()
+    suspend fun cleanupOldNotifications(daysOld: Long = 30L) =
+        advancedDao.deleteOldNotifications(System.currentTimeMillis() - daysOld * 86_400_000L)
+    suspend fun clearAllNotifications() = advancedDao.clearAllNotifications()
+
+    // ---- SGPA / CGPA Records ----
+    fun observeGradeRecords(): Flow<List<SemesterGradeRecordEntity>> = advancedDao.observeGradeRecords()
+    suspend fun saveGradeRecord(record: SemesterGradeRecordEntity) = advancedDao.upsertGradeRecord(record)
+    suspend fun deleteGradeRecord(record: SemesterGradeRecordEntity) = advancedDao.deleteGradeRecord(record)
+
+    // ---- Section-Based Community Class Updates ----
+    fun observeActiveClassUpdates(): Flow<List<CommunityClassUpdateEntity>> =
+        advancedDao.observeActiveClassUpdates(System.currentTimeMillis())
+
+    suspend fun submitClassUpdate(
+        sectionKey: String,
+        subjectCode: String,
+        eventDate: String,
+        updateType: String,
+        message: String,
+        authorName: String
+    ): Boolean = withContext(Dispatchers.IO) {
+        val dedupKey = "${sectionKey}_${subjectCode}_${eventDate}_${updateType}"
+        val inserted = advancedDao.insertClassUpdate(
+            CommunityClassUpdateEntity(
+                id = "upd_${UUID.randomUUID().toString().take(10)}",
+                sectionKey = sectionKey,
+                subjectCode = subjectCode,
+                eventDate = eventDate,
+                updateType = updateType,
+                message = message.trim(),
+                authorName = authorName.ifBlank { "Student" },
+                isMine = true,
+                confirmVotes = 1,
+                disputeVotes = 0,
+                myVote = 1,
+                isVerifiedAdmin = false,
+                dedupKey = dedupKey
+            )
+        )
+        inserted != -1L
+    }
+
+    suspend fun voteClassUpdate(item: CommunityClassUpdateEntity, vote: Int) = withContext(Dispatchers.IO) {
+        // vote: 1 = confirm, -1 = dispute, toggles off if tapped again
+        val newVote = if (item.myVote == vote) 0 else vote
+        var c = item.confirmVotes
+        var d = item.disputeVotes
+        if (item.myVote == 1) c = (c - 1).coerceAtLeast(0)
+        if (item.myVote == -1) d = (d - 1).coerceAtLeast(0)
+        if (newVote == 1) c++
+        if (newVote == -1) d++
+        advancedDao.updateClassUpdateVote(item.id, c, d, newVote)
+    }
+
+    suspend fun withdrawClassUpdate(id: String) = advancedDao.withdrawClassUpdate(id)
+
+    // ---- Friend Timetables (Opt-in, revocable) ----
+    fun observeFriendTimetables(): Flow<List<FriendTimetableEntity>> = advancedDao.observeFriendTimetables()
+    suspend fun saveFriendTimetable(friend: FriendTimetableEntity) = advancedDao.upsertFriendTimetable(friend)
+    suspend fun deleteFriendTimetable(friend: FriendTimetableEntity) = advancedDao.deleteFriendTimetable(friend)
+
+    // ---- Exam Revision Tasks ----
+    fun observeAllRevisionTasks(): Flow<List<ExamRevisionTaskEntity>> = advancedDao.observeAllRevisionTasks()
+    suspend fun saveRevisionTask(task: ExamRevisionTaskEntity) = advancedDao.upsertRevisionTask(task)
+    suspend fun toggleRevisionTask(id: String, done: Boolean) = advancedDao.toggleRevisionTask(id, done)
+    suspend fun deleteRevisionTask(task: ExamRevisionTaskEntity) = advancedDao.deleteRevisionTask(task)
+
+    // ---- Assignment Subtasks ----
+    fun observeAllSubtasks(): Flow<List<AssignmentSubtaskEntity>> = advancedDao.observeAllSubtasks()
+    suspend fun saveSubtask(task: AssignmentSubtaskEntity) = advancedDao.upsertSubtask(task)
+    suspend fun toggleSubtask(id: String, done: Boolean) = advancedDao.toggleSubtask(id, done)
+    suspend fun deleteSubtask(task: AssignmentSubtaskEntity) = advancedDao.deleteSubtask(task)
 
     private fun TimetableSlotEntity.toModel(): TimetableSlotModel = TimetableSlotModel(
         id = id,

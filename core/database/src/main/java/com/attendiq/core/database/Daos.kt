@@ -352,3 +352,87 @@ interface CommunityNotesDao {
     @Query("DELETE FROM pending_note_uploads WHERE uploadId = :uploadId")
     suspend fun deletePendingUpload(uploadId: String)
 }
+
+@Dao
+interface AdvancedFeaturesDao {
+    // Notification History
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertNotification(item: NotificationHistoryEntity): Long
+
+    @Query("SELECT * FROM notification_history ORDER BY createdAt DESC LIMIT 120")
+    fun observeNotifications(): Flow<List<NotificationHistoryEntity>>
+
+    @Query("SELECT COUNT(*) FROM notification_history WHERE isRead = 0")
+    fun observeUnreadNotificationCount(): Flow<Int>
+
+    @Query("UPDATE notification_history SET isRead = 1 WHERE id = :id")
+    suspend fun markNotificationRead(id: String)
+
+    @Query("UPDATE notification_history SET isRead = 1")
+    suspend fun markAllNotificationsRead()
+
+    @Query("DELETE FROM notification_history WHERE createdAt < :olderThanMillis")
+    suspend fun deleteOldNotifications(olderThanMillis: Long)
+
+    @Query("DELETE FROM notification_history")
+    suspend fun clearAllNotifications()
+
+    // SGPA / CGPA Records
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertGradeRecord(record: SemesterGradeRecordEntity)
+
+    @Delete
+    suspend fun deleteGradeRecord(record: SemesterGradeRecordEntity)
+
+    @Query("SELECT * FROM semester_grade_records ORDER BY createdAt ASC")
+    fun observeGradeRecords(): Flow<List<SemesterGradeRecordEntity>>
+
+    // Community Class Updates (section-scoped, voteable, expirable)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertClassUpdate(item: CommunityClassUpdateEntity): Long
+
+    @Query("SELECT * FROM community_class_updates WHERE isWithdrawn = 0 AND expiresAt > :nowMillis ORDER BY createdAt DESC LIMIT 80")
+    fun observeActiveClassUpdates(nowMillis: Long): Flow<List<CommunityClassUpdateEntity>>
+
+    @Query("UPDATE community_class_updates SET confirmVotes = :confirms, disputeVotes = :disputes, myVote = :myVote WHERE id = :id")
+    suspend fun updateClassUpdateVote(id: String, confirms: Int, disputes: Int, myVote: Int)
+
+    @Query("UPDATE community_class_updates SET isWithdrawn = 1 WHERE id = :id AND isMine = 1")
+    suspend fun withdrawClassUpdate(id: String)
+
+    // Friend Shared Timetables
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertFriendTimetable(friend: FriendTimetableEntity)
+
+    @Delete
+    suspend fun deleteFriendTimetable(friend: FriendTimetableEntity)
+
+    @Query("SELECT * FROM friend_timetables ORDER BY addedAt DESC")
+    fun observeFriendTimetables(): Flow<List<FriendTimetableEntity>>
+
+    // Exam Revision Tasks
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertRevisionTask(task: ExamRevisionTaskEntity)
+
+    @Query("SELECT * FROM exam_revision_tasks ORDER BY createdAt ASC")
+    fun observeAllRevisionTasks(): Flow<List<ExamRevisionTaskEntity>>
+
+    @Query("UPDATE exam_revision_tasks SET isDone = :done WHERE id = :id")
+    suspend fun toggleRevisionTask(id: String, done: Boolean)
+
+    @Delete
+    suspend fun deleteRevisionTask(task: ExamRevisionTaskEntity)
+
+    // Assignment Subtasks
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertSubtask(task: AssignmentSubtaskEntity)
+
+    @Query("SELECT * FROM assignment_subtasks ORDER BY createdAt ASC")
+    fun observeAllSubtasks(): Flow<List<AssignmentSubtaskEntity>>
+
+    @Query("UPDATE assignment_subtasks SET isDone = :done WHERE id = :id")
+    suspend fun toggleSubtask(id: String, done: Boolean)
+
+    @Delete
+    suspend fun deleteSubtask(task: AssignmentSubtaskEntity)
+}

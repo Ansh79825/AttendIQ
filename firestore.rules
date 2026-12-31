@@ -127,6 +127,39 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Section-based community class updates (unverified until confirmed; NEVER mutates personal attendance)
+    match /community_updates/{updateId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.isVerifiedAdmin == false
+        && request.resource.data.confirmVotes == 1
+        && request.resource.data.disputeVotes == 0
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 400;
+      allow update: if isAdmin()
+        || (
+          isOwner(resource.data.authorId)
+          && request.resource.data.authorId == resource.data.authorId
+          && request.resource.data.isVerifiedAdmin == resource.data.isVerifiedAdmin
+        )
+        || (
+          isSignedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['confirmVotes', 'disputeVotes'])
+        );
+      allow delete: if isOwner(resource.data.authorId) || isAdmin();
+    }
+
+    // Opt-in revocable shared timetables (NO attendance, notes, or private student info allowed)
+    match /shared_timetables/{codeId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && !('attendance' in request.resource.data)
+        && !('email' in request.resource.data);
+      allow delete: if isOwner(resource.data.ownerId) || isAdmin();
+    }
+
     // Deny everything else by default
     match /{document=**} {
       allow read, write: if false;

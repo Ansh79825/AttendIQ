@@ -21,7 +21,11 @@ object DatabaseModule {
             AttendIQDatabase::class.java,
             AttendIQDatabase.DB_NAME
         )
-            .addMigrations(AttendIQDatabase.MIGRATION_1_2, AttendIQDatabase.MIGRATION_2_3)
+            .addMigrations(
+                AttendIQDatabase.MIGRATION_1_2,
+                AttendIQDatabase.MIGRATION_2_3,
+                AttendIQDatabase.MIGRATION_3_4
+            )
             .build()
 
     @Provides fun provideProfileDao(db: AttendIQDatabase): ProfileDao = db.profileDao()
@@ -30,4 +34,5 @@ object DatabaseModule {
     @Provides fun provideNotesDao(db: AttendIQDatabase): NotesDao = db.notesDao()
     @Provides fun provideProductivityDao(db: AttendIQDatabase): ProductivityDao = db.productivityDao()
     @Provides fun provideCommunityNotesDao(db: AttendIQDatabase): CommunityNotesDao = db.communityNotesDao()
+    @Provides fun provideAdvancedFeaturesDao(db: AttendIQDatabase): AdvancedFeaturesDao = db.advancedFeaturesDao()
 }
